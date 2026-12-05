@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ klien.name }}{% endblock %}
+{% block page_title %}Profil Klien — {{ klien.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <a href="{{ url_for('klien_list') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+  <a href="{{ url_for('klien_edit', id=klien.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <div class="text-center mb-3">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2"
+             style="width:64px;height:64px;background:var(--hs-navy);color:#fff;font-size:1.5rem;font-weight:700;">
+          {{ klien.name[0].upper() }}
+        </div>
+        <h5 class="fw-700 mb-1">{{ klien.name }}</h5>
+        <span class="badge bg-secondary">{{ klien.type }}</span>
+      </div>
+      <table class="table table-sm" style="font-size:0.85rem;">
+        {% if klien.contact_person %}<tr><td class="text-muted">Kontak</td><td>{{ klien.contact_person }}</td></tr>{% endif %}
+        {% if klien.phone %}<tr><td class="text-muted">Telp</td><td>{{ klien.phone }}</td></tr>{% endif %}
+        {% if klien.email %}<tr><td class="text-muted">Email</td><td>{{ klien.email }}</td></tr>{% endif %}
+        {% if klien.npwp %}<tr><td class="text-muted">NPWP</td><td>{{ klien.npwp }}</td></tr>{% endif %}
+        {% if klien.address %}<tr><td class="text-muted">Alamat</td><td>{{ klien.address }}</td></tr>{% endif %}
+      </table>
+    </div>
+    <div class="card mt-3 p-3 text-center">
+      <div class="row">
+        <div class="col-6 border-end">
+          <div class="text-muted" style="font-size:0.75rem;">Total Invoice</div>
+          <div class="fw-700 text-navy" style="font-size:0.9rem;">{{ rupiah(total_invoiced) }}</div>
+        </div>
+        <div class="col-6">
+          <div class="text-muted" style="font-size:0.75rem;">Total Bayar</div>
+          <div class="fw-700 text-success" style="font-size:0.9rem;">{{ rupiah(total_paid) }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4 d-flex justify-content-between">
+        <span><i class="bi bi-briefcase me-2"></i>Proyek ({{ proyek|length }})</span>
+        <a href="{{ url_for('proyek_tambah') }}" class="btn btn-sm btn-outline-primary">+ Proyek Baru</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table mb-0" style="font-size:0.85rem;">
+          <thead><tr><th class="px-4">Kode</th><th>Nama Proyek</th><th>Layanan</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for p in proyek %}
+            <tr>
+              <td class="px-4 text-muted">{{ p.code }}</td>
+              <td>{{ p.name }}</td>
+              <td>{{ p.service_type or '-' }}</td>
+              <td><span class="badge-status status-{{ p.status }}">{{ p.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-muted text-center py-3">Belum ada proyek</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header py-3 px-4 d-flex justify-content-between">
+        <span><i class="bi bi-receipt me-2"></i>Invoice ({{ invoices|length }})</span>
+        <a href="{{ url_for('faktur_buat') }}" class="btn btn-sm btn-outline-primary">+ Invoice Baru</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table mb-0" style="font-size:0.85rem;">
+          <thead><tr><th class="px-4">No. Invoice</th><th>Tanggal</th><th class="text-end">Total</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for inv in invoices %}
+            <tr>
+              <td class="px-4"><a href="{{ url_for('faktur_detail', id=inv.id) }}" class="text-navy text-decoration-none fw-600">{{ inv.invoice_number }}</a></td>
+              <td>{{ inv.date }}</td>
+              <td class="text-end amount">{{ rupiah(inv.total) }}</td>
+              <td><span class="badge-status status-{{ inv.status }}">{{ inv.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-muted text-center py-3">Belum ada invoice</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

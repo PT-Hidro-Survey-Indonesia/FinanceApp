@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Penerimaan Kas{% endblock %}
+{% block page_title %}Penerimaan Kas / Pembayaran{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+  <a href="{{ url_for('pembayaran_catat') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Catat Penerimaan</a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th class="px-4">No. Bukti</th>
+          <th>Tanggal</th>
+          <th>Invoice</th>
+          <th>Klien</th>
+          <th>Metode</th>
+          <th class="text-end">Jumlah</th>
+          <th>Referensi</th>
+          {% if current_user and current_user['role'] == 'ADMIN' %}
+          <th class="text-center" style="width:80px;">Aksi</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pembayaran %}
+        <tr>
+          <td class="px-4 fw-600 text-navy">{{ p.payment_number }}</td>
+          <td>{{ p.date }}</td>
+          <td><a href="{{ url_for('faktur_detail', id=p.invoice_id) }}" class="text-navy text-decoration-none">{{ p.invoice_number }}</a></td>
+          <td>{{ p.client_name }}</td>
+          <td><span class="badge bg-light text-dark border" style="font-size:0.75rem;">{{ p.payment_method }}</span></td>
+          <td class="text-end amount fw-700 text-success">{{ rupiah(p.amount) }}</td>
+          <td style="font-size:0.8rem;">{{ p.reference or '-' }}</td>
+          {% if current_user and current_user['role'] == 'ADMIN' %}
+          <td class="text-center">
+            <form action="{{ url_for('pembayaran_hapus', id=p.id) }}" method="POST" onsubmit="return confirm('Hapus penerimaan ini? Jurnal terkait otomatis akan di-reverse dan status invoice akan disesuaikan.')">
+              <button class="btn btn-sm btn-outline-danger py-0" title="Hapus Pembayaran"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{% if current_user and current_user['role'] == 'ADMIN' %}8{% else %}7{% endif %}" class="text-center text-muted py-5">
+          <i class="bi bi-cash-stack" style="font-size:2rem;opacity:0.3;"></i>
+          <p class="mt-2 mb-0">Belum ada catatan penerimaan</p>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

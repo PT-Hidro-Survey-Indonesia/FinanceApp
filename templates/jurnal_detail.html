@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ jurnal.journal_number }}{% endblock %}
+{% block page_title %}Detail Jurnal — {{ jurnal.journal_number }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <a href="{{ url_for('jurnal_list') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+  <div class="d-flex gap-2">
+    {% if jurnal['journal_type'] not in ('PENJUALAN','PENERIMAAN','PENGELUARAN','REVERSAL') and not jurnal['is_void'] and not jurnal['reversed_by_id'] and not jurnal['reverses_id'] and current_user and current_user['role'] == 'ADMIN' %}
+    <form action="{{ url_for('jurnal_hapus', id=jurnal.id) }}" method="POST" onsubmit="return confirm('Hapus jurnal {{ jurnal.journal_number }}? Jurnal pembalik akan dibuat untuk menjaga audit trail.')">
+      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Hapus Jurnal</button>
+    </form>
+    {% endif %}
+    <button onclick="window.print()" class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer me-1"></i>Cetak</button>
+  </div>
+</div>
+<div class="card" style="max-width:700px;margin:0 auto;">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between mb-3">
+      <div>
+        <h5 class="fw-700 mb-0 text-navy">{{ jurnal.journal_number }}</h5>
+        <small class="text-muted">Dibuat: {{ jurnal.created_at[:10] }}</small>
+      </div>
+      <span class="badge bg-secondary">{{ jurnal.journal_type }}</span>
+    </div>
+    <table class="table table-sm mb-2" style="font-size:0.85rem;">
+      <tr><td class="text-muted" style="width:140px;">Tanggal</td><td class="fw-600">{{ jurnal.date }}</td></tr>
+      <tr><td class="text-muted">Keterangan</td><td>{{ jurnal.description }}</td></tr>
+      {% if jurnal.reference %}<tr><td class="text-muted">Referensi</td><td>{{ jurnal.reference }}</td></tr>{% endif %}
+      {% if jurnal.auto_reverse_on %}<tr><td class="text-muted">Auto Reverse</td><td>{{ jurnal.auto_reverse_on }}</td></tr>{% endif %}
+      {% if source_journal %}<tr><td class="text-muted">Membalik Jurnal</td><td><a href="{{ url_for('jurnal_detail', id=source_journal.id) }}" class="text-decoration-none">{{ source_journal.journal_number }}</a> <span class="text-muted">({{ source_journal.date }})</span></td></tr>{% endif %}
+      {% if reversal_journal %}<tr><td class="text-muted">Jurnal Pembalik</td><td><a href="{{ url_for('jurnal_detail', id=reversal_journal.id) }}" class="text-decoration-none">{{ reversal_journal.journal_number }}</a> <span class="text-muted">({{ reversal_journal.date }})</span></td></tr>{% endif %}
+    </table>
+    <hr>
+    <table class="table table-bordered" style="font-size:0.875rem;">
+      <thead><tr><th>Akun</th><th class="text-end">Debet</th><th class="text-end">Kredit</th></tr></thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td>
+            <span class="text-muted me-2" style="font-size:0.8rem;">{{ e.code }}</span>
+            <span class="{% if e.debit > 0 %}ms-3{% endif %}">{{ e.acc_name }}</span>
+            {% if e.description %}<div class="text-muted" {% if e.debit > 0 %}style="font-size:0.75rem;"{% else %}style="font-size:0.75rem; margin-left:24px;"{% endif %}>{{ e.description }}</div>{% endif %}
+          </td>
+          <td class="text-end amount text-debet">{% if e.debit > 0 %}{{ rupiah(e.debit) }}{% endif %}</td>
+          <td class="text-end amount text-kredit">{% if e.credit > 0 %}{{ rupiah(e.credit) }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot style="background:#f8faff;font-weight:700;">
+        <tr>
+          <td>TOTAL</td>
+          <td class="text-end amount text-debet">{{ rupiah(total_d) }}</td>
+          <td class="text-end amount text-kredit">{{ rupiah(total_c) }}</td>
+        </tr>
+      </tfoot>
+    </table>
+    {% if (total_d - total_c)|abs < 0.01 %}
+    <div class="alert alert-success py-2 px-3" style="font-size:0.8rem;"><i class="bi bi-check-circle me-2"></i>Jurnal Balance</div>
+    {% else %}
+    <div class="alert alert-danger py-2 px-3" style="font-size:0.8rem;"><i class="bi bi-exclamation-triangle me-2"></i>Jurnal Tidak Balance!</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

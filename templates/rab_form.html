@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode=='new' %}Buat RAB{% else %}Edit RAB {{ row.rab_number }}{% endif %} — Hidrosurvey{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">
+    <i class="bi bi-file-earmark-ruled"></i>
+    {% if mode=='new' %}Buat RAB Baru{% else %}Edit RAB <code>{{ row.rab_number }}</code>{% endif %}
+  </h4>
+  <a href="{{ url_for('rab_list') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Kembali ke Daftar
+  </a>
+</div>
+
+<form method="POST" id="rabForm">
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-light"><strong>Informasi Umum</strong></div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+          <input type="date" name="date" class="form-control" required
+                 value="{{ (row.date if row else today) }}">
+        </div>
+        <div class="col-md-9">
+          <label class="form-label">Judul / Subjek Penawaran <span class="text-danger">*</span></label>
+          <input type="text" name="title" class="form-control" required maxlength="200"
+                 value="{{ row.title if row else '' }}"
+                 placeholder="misal: Assessment Sistem Sumber Daya Air - Sekolah Matauli">
+        </div>
+
+        <div class="col-md-5">
+          <label class="form-label">Klien</label>
+          <select name="client_id" id="clientSelect" class="form-select">
+            <option value="">— pilih klien —</option>
+            {% for c in clients %}
+              <option value="{{ c.id }}" {% if row and row.client_id==c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Proyek</label>
+          <select name="project_id" id="projectSelect" class="form-select">
+            <option value="">— pilih proyek —</option>
+            {% for p in projects %}
+              <option value="{{ p.id }}" data-client="{{ p.client_id }}"
+                      {% if row and row.project_id==p.id %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Cadangan (%)</label>
+          <input type="number" name="contingency_pct" class="form-control" step="0.001" min="0" max="1"
+                 value="{{ row.contingency_pct if row else 0 }}"
+                 title="Format desimal (mis. 0.05 = 5%)">
+        </div>
+
+        <div class="col-md-8">
+          <label class="form-label">Lokasi</label>
+          <input type="text" name="location" class="form-control" maxlength="200"
+                 value="{{ row.location if row else '' }}">
+        </div>
+        {% if mode == 'edit' %}
+        <div class="col-md-4">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            <option value="DRAFT"     {% if row.status=='DRAFT' %}selected{% endif %}>Draft</option>
+            <option value="FINAL"     {% if row.status=='FINAL' %}selected{% endif %}>Final</option>
+            <option value="CANCELLED" {% if row.status=='CANCELLED' %}selected{% endif %}>Dibatalkan</option>
+          </select>
+        </div>
+        {% endif %}
+
+        <div class="col-12">
+          <label class="form-label">Catatan</label>
+          <textarea name="notes" rows="2" class="form-control">{{ row.notes if row else '' }}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <strong>Kategori & Item</strong>
+      <button type="button" class="btn btn-sm btn-primary" onclick="addSection()">
+        <i class="bi bi-plus-lg"></i> Tambah Kategori
+      </button>
+    </div>
+    <div class="card-body" id="sectionsContainer">
+      <!-- sections injected by JS -->
+    </div>
+    <div class="card-footer bg-white">
+      <div class="d-flex justify-content-end align-items-center gap-3">
+        <div>Subtotal semua kategori: <strong id="grandSubtotal">Rp 0</strong></div>
+        <div>Cadangan: <strong id="contAmount">Rp 0</strong></div>
+        <div class="fs-5">Total: <strong id="grandTotal" class="text-primary">Rp 0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-end">
+    <a href="{{ url_for('rab_list') }}" class="btn btn-outline-secondary">Batal</a>
+    <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Simpan RAB</button>
+  </div>
+</form>
+
+<template id="sectionTpl">
+  <div class="border rounded p-3 mb-3 section-card" data-idx="__IDX__">
+    <div class="d-flex gap-2 align-items-start mb-2">
+      <input type="text" name="sections[__IDX__][letter]" class="form-control form-control-sm section-letter"
+             style="max-width:70px" value="__LETTER__" maxlength="2" required>
+      <input type="text" name="sections[__IDX__][title]" class="form-control section-title"
+             placeholder="Judul kategori (mis. Sewa Alat, Honorarium Laporan)" required>
+      <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeSection(this)" title="Hapus kategori">
+        <i class="bi bi-trash"></i>
+      </button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered align-middle mb-0 items-table">
+        <thead class="table-light">
+          <tr>
+            <th style="width:40px;">#</th>
+            <th>Uraian</th>
+            <th style="width:150px;">Volume (teks)</th>
+            <th style="width:100px;">Qty</th>
+            <th style="width:110px;">Satuan</th>
+            <th style="width:150px;">Harga Satuan</th>
+            <th style="width:150px;">Jumlah</th>
+            <th style="width:40px;"></th>
+          </tr>
+        </thead>
+        <tbody class="items-body"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6" class="text-end"><strong>Subtotal</strong></td>
+            <td class="text-end"><strong class="section-subtotal">Rp 0</strong></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="mt-2">
+      <button type="button" class="btn btn-sm btn-outline-primary" onclick="addItem(this)">
+        <i class="bi bi-plus"></i> Tambah Baris
+      </button>
+    </div>
+  </div>
+</template>
+
+<template id="itemTpl">
+  <tr class="item-row">
+    <td class="item-no"></td>
+    <td><input type="text" name="sections[__SI__][items][__II__][description]" class="form-control form-control-sm" required></td>
+    <td><input type="text" name="sections[__SI__][items][__II__][volume_text]" class="form-control form-control-sm" placeholder="1 unit x 5 hari"></td>
+    <td><input type="number" name="sections[__SI__][items][__II__][quantity]" class="form-control form-control-sm qty-input" step="0.01" min="0" value="1"></td>
+    <td><input type="text" name="sections[__SI__][items][__II__][unit]" class="form-control form-control-sm" value="LS" placeholder="LS/OH/pax"></td>
+    <td><input type="number" name="sections[__SI__][items][__II__][unit_price]" class="form-control form-control-sm price-input" step="1" min="0" value="0"></td>
+    <td class="text-end item-amount">Rp 0</td>
+    <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeItem(this)"><i class="bi bi-x"></i></button></td>
+  </tr>
+</template>
+
+<script>
+const seeded = {{ sections|tojson }};
+const contPctInput = document.querySelector('[name=contingency_pct]');
+const container = document.getElementById('sectionsContainer');
+
+function fmtRupiah(n){
+  n = Math.round(Number(n)||0);
+  return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function nextSectionIdx() {
+  const cards = container.querySelectorAll('.section-card');
+  let max = -1;
+  cards.forEach(c => { const i = parseInt(c.dataset.idx); if (i>max) max=i; });
+  return max + 1;
+}
+
+function addSection(letter, title, items){
+  const si = nextSectionIdx();
+  const tpl = document.getElementById('sectionTpl').innerHTML
+    .replace(/__IDX__/g, si)
+    .replace(/__LETTER__/g, letter || String.fromCharCode(65+si));
+  const wrap = document.createElement('div');
+  wrap.innerHTML = tpl;
+  const node = wrap.firstElementChild;
+  if (title) node.querySelector('.section-title').value = title;
+  container.appendChild(node);
+  if (items && items.length) {
+    items.forEach(it => addItem(node.querySelector('[onclick^="addItem"]'), it));
+  } else {
+    addItem(node.querySelector('[onclick^="addItem"]'));
+  }
+  recalc();
+  return node;
+}
+
+function removeSection(btn){
+  btn.closest('.section-card').remove();
+  recalc();
+}
+
+function addItem(btn, seed){
+  const card = btn.closest('.section-card');
+  const si = card.dataset.idx;
+  const tbody = card.querySelector('.items-body');
+  const ii = tbody.querySelectorAll('tr.item-row').length;
+  const html = document.getElementById('itemTpl').innerHTML
+    .replace(/__SI__/g, si).replace(/__II__/g, ii);
+  const wrap = document.createElement('tbody');
+  wrap.innerHTML = html;
+  const row = wrap.firstElementChild;
+  tbody.appendChild(row);
+  if (seed) {
+    row.querySelector('[name$="[description]"]').value = seed.description || '';
+    row.querySelector('[name$="[volume_text]"]').value = seed.volume_text || '';
+    row.querySelector('[name$="[quantity]"]').value = seed.quantity ?? 1;
+    row.querySelector('[name$="[unit]"]').value = seed.unit || 'LS';
+    row.querySelector('[name$="[unit_price]"]').value = seed.unit_price ?? 0;
+  }
+  renumber(card);
+  recalc();
+}
+
+function removeItem(btn){
+  const card = btn.closest('.section-card');
+  btn.closest('tr').remove();
+  renumber(card);
+  recalc();
+}
+
+function renumber(card){
+  card.querySelectorAll('tr.item-row').forEach((tr,i) => {
+    tr.querySelector('.item-no').textContent = i+1;
+  });
+}
+
+function recalc(){
+  let grand = 0;
+  container.querySelectorAll('.section-card').forEach(card => {
+    let sub = 0;
+    card.querySelectorAll('tr.item-row').forEach(tr => {
+      const q = parseFloat(tr.querySelector('.qty-input').value) || 0;
+      const p = parseFloat(tr.querySelector('.price-input').value) || 0;
+      const amt = q * p;
+      tr.querySelector('.item-amount').textContent = fmtRupiah(amt);
+      sub += amt;
+    });
+    card.querySelector('.section-subtotal').textContent = fmtRupiah(sub);
+    grand += sub;
+  });
+  document.getElementById('grandSubtotal').textContent = fmtRupiah(grand);
+  const pct = parseFloat(contPctInput.value) || 0;
+  const cont = grand * pct;
+  document.getElementById('contAmount').textContent = fmtRupiah(cont);
+  document.getElementById('grandTotal').textContent = fmtRupiah(grand + cont);
+}
+
+container.addEventListener('input', recalc);
+contPctInput.addEventListener('input', recalc);
+
+// Seed sections from existing data (edit) or add 1 empty (new)
+if (seeded && seeded.length) {
+  seeded.forEach(s => addSection(s.letter, s.title, s.items || []));
+} else {
+  addSection('A', '', null);
+}
+
+// Filter proyek by klien
+const clientSel = document.getElementById('clientSelect');
+const projSel = document.getElementById('projectSelect');
+function filterProjects(){
+  const cid = clientSel.value;
+  Array.from(projSel.options).forEach(o => {
+    if (!o.value) return;
+    const pc = o.dataset.client;
+    o.hidden = cid && pc !== cid;
+  });
+  if (projSel.options[projSel.selectedIndex] && projSel.options[projSel.selectedIndex].hidden) {
+    projSel.value = '';
+  }
+}
+clientSel.addEventListener('change', filterProjects);
+filterProjects();
+</script>
+{% endblock %}

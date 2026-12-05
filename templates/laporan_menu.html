@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Laporan{% endblock %}
+{% block page_title %}Menu Laporan Keuangan{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% for href, icon, title, desc, color in [
+    (url_for('laporan_neraca_saldo'), 'bi-table', 'Neraca Saldo', 'Trial Balance — daftar semua akun dengan saldo debet/kredit', '#dbeafe'),
+    (url_for('laporan_laba_rugi'), 'bi-graph-up-arrow', 'Laporan Laba Rugi', 'Pendapatan, biaya, dan laba bersih per periode', '#dcfce7'),
+    (url_for('laporan_neraca'), 'bi-bar-chart-steps', 'Neraca (Balance Sheet)', 'Posisi aset, kewajiban, dan ekuitas perusahaan', '#f3e8ff'),
+  ] %}
+  <div class="col-md-4">
+    <a href="{{ href }}" class="card text-decoration-none" style="border:2px solid transparent;transition:0.2s;" onmouseover="this.style.borderColor='#4CBDEC'" onmouseout="this.style.borderColor='transparent'">
+      <div class="card-body p-4 text-center">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:64px;height:64px;background:{{ color }};">
+          <i class="bi {{ icon }}" style="font-size:1.8rem;color:#1a3a5c;"></i>
+        </div>
+        <h6 class="fw-700 text-navy">{{ title }}</h6>
+        <p class="text-muted mb-0" style="font-size:0.82rem;">{{ desc }}</p>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

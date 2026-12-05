@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Catat Pengeluaran{% endblock %}
+{% block page_title %}Catat Pengeluaran / Biaya{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="card">
+  <div class="card-header py-3 px-4"><i class="bi bi-wallet2 me-2"></i>Form Pengeluaran</div>
+  <div class="card-body p-4">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+          <input type="date" name="date" class="form-control" value="{{ today }}" required>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Jumlah (Rp) <span class="text-danger">*</span></label>
+          <input type="number" name="amount" class="form-control" min="1" step="1" placeholder="0" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Akun Biaya <span class="text-danger">*</span></label>
+          <select name="account_id" class="form-select" required>
+            <option value="">-- Pilih Akun --</option>
+            <optgroup label="Harga Pokok Jasa (Biaya Langsung)">
+              {% for a in akun_biaya if a.code < '5200' %}
+              <option value="{{ a.id }}">{{ a.code }} - {{ a.name }}</option>
+              {% endfor %}
+            </optgroup>
+            <optgroup label="Beban Operasional">
+              {% for a in akun_biaya if a.code >= '5200' %}
+              <option value="{{ a.id }}">{{ a.code }} - {{ a.name }}</option>
+              {% endfor %}
+            </optgroup>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Keterangan <span class="text-danger">*</span></label>
+          <input type="text" name="description" class="form-control" placeholder="Keterangan pengeluaran..." required>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Proyek (Opsional)</label>
+          <select name="project_id" class="form-select">
+            <option value="">-- Tanpa Proyek --</option>
+            {% for p in proyek %}
+            <option value="{{ p.id }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Vendor / Pemasok</label>
+          <input type="text" name="vendor" class="form-control" placeholder="Nama vendor...">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">No. Kuitansi / Bukti</label>
+          <input type="text" name="receipt_number" class="form-control" placeholder="No. dokumen...">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Metode Pembayaran</label>
+          <select name="payment_method" class="form-select">
+            <option value="TRANSFER">Transfer Bank</option>
+            <option value="CASH">Tunai (Cash)</option>
+            <option value="QRIS">QRIS</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Catatan</label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="Catatan tambahan..."></textarea>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-2"></i>Simpan Pengeluaran</button>
+        <a href="{{ url_for('pengeluaran_list') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}

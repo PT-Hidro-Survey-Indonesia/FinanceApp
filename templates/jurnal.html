@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Jurnal Umum{% endblock %}
+{% block page_title %}Jurnal Umum{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cari nomor/keterangan..." class="form-control form-control-sm" style="width:220px;">
+    <input type="month" name="bulan" value="{{ bulan }}" class="form-control form-control-sm" style="width:160px;" onchange="this.form.submit()">
+    <select name="jenis" class="form-select form-select-sm" style="width:170px;" onchange="this.form.submit()">
+      <option value="">Semua Jenis</option>
+      {% for jt in ['UMUM','PENYESUAIAN','PENUTUP','KOREKSI','PENJUALAN','PENERIMAAN','PENGELUARAN','REVERSAL'] %}
+      <option value="{{ jt }}" {% if jenis==jt %}selected{% endif %}>{{ jt }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+    {% if q or bulan or jenis %}<a href="{{ url_for('jurnal_list') }}" class="btn btn-sm btn-outline-warning">Reset</a>{% endif %}
+  </form>
+  <a href="{{ url_for('jurnal_tambah') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>Input Jurnal
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th class="px-4">No. Jurnal</th>
+          <th>Tanggal</th>
+          <th>Keterangan</th>
+          <th>Jenis</th>
+          <th class="text-end">Total Debet</th>
+          <th class="text-end">Total Kredit</th>
+          <th class="px-4 text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for j in jurnal %}
+        <tr>
+          <td class="px-4">
+            <a href="{{ url_for('jurnal_detail', id=j.id) }}" class="fw-600 text-navy text-decoration-none">
+              {{ j.journal_number }}
+            </a>
+          </td>
+          <td>{{ j.date }}</td>
+          <td>
+            {{ j.description }}
+            {% if j.auto_reverse_on %}
+            <div class="small text-muted mt-1">Auto-reverse: {{ j.auto_reverse_on }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge bg-light text-dark border">{{ j.journal_type }}</span>
+          </td>
+          <td class="text-end amount text-debet">{{ rupiah(j.total_debit) }}</td>
+          <td class="text-end amount text-kredit">{{ rupiah(j.total_credit) }}</td>
+          <td class="px-4 text-center">
+            <div class="d-flex gap-1 justify-content-center">
+              <a href="{{ url_for('jurnal_detail', id=j.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+              {% if j.journal_type not in ('PENJUALAN','PENERIMAAN','PENGELUARAN','REVERSAL') and not j.get('is_void') and not j.get('reversed_by_id') and not j.get('reverses_id') and current_user and current_user['role'] == 'ADMIN' %}
+              <form action="{{ url_for('jurnal_hapus', id=j.id) }}" method="POST" onsubmit="return confirm('Hapus jurnal ini?')">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-5">
+          <i class="bi bi-journal" style="font-size:2rem;opacity:0.3;"></i>
+          <p class="mt-2 mb-0">Belum ada jurnal</p>
+          <a href="{{ url_for('jurnal_tambah') }}" class="btn btn-sm btn-primary mt-2">Input Jurnal Pertama</a>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

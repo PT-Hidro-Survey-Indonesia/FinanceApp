@@ -1,0 +1,665 @@
+{% extends 'base.html' %}
+{% block title %}Input Jurnal{% endblock %}
+{% block page_title %}Input Jurnal{% endblock %}
+
+{% block content %}
+<form method="POST" id="formJurnal">
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4"><i class="bi bi-info-circle me-2"></i>Info Jurnal</div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+            <input type="date" name="date" class="form-control" value="{{ today }}" required>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label">Jenis Jurnal</label>
+            <select name="journal_type" class="form-select">
+              <option value="UMUM">Umum</option>
+              <option value="PENYESUAIAN">Penyesuaian</option>
+              <option value="PENUTUP">Penutup</option>
+              <option value="KOREKSI">Koreksi</option>
+            </select>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label">Referensi</label>
+            <input type="text" name="reference" class="form-control" placeholder="No. dokumen...">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Keterangan <span class="text-danger">*</span></label>
+            <input type="text" name="description" class="form-control" placeholder="Keterangan jurnal..." required>
+          </div>
+          <div class="col-12">
+            <div id="adjustmentBox" class="border rounded p-3 d-none" style="background:#f8faff;">
+              <div class="fw-600 mb-2 text-navy">
+                <i class="bi bi-arrow-repeat me-1"></i>Opsi Jurnal Penyesuaian
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="auto_reverse" id="autoReverse">
+                <label class="form-check-label" for="autoReverse">
+                  Buat jurnal pembalik otomatis di periode berikutnya
+                </label>
+              </div>
+              <div id="reverseDateWrap" class="row g-3 d-none">
+                <div class="col-sm-5">
+                  <label class="form-label">Tanggal Jurnal Pembalik</label>
+                  <input type="date" name="reverse_date" id="reverseDate" class="form-control"
+                         value="{{ default_reverse_date }}">
+                </div>
+                <div class="col-sm-7">
+                  <div class="small text-muted" style="margin-top:2rem;">
+                    Cocok untuk accrual, prepaid, dan penyesuaian akhir periode yang ingin dibalik otomatis pada awal periode berikutnya.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header py-3 px-4 d-flex justify-content-between">
+        <span><i class="bi bi-table me-2"></i>Entri Debet / Kredit</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="tambahBaris()">
+          <i class="bi bi-plus me-1"></i>Tambah Baris
+        </button>
+      </div>
+      <div class="card-body p-4">
+        <table class="table table-bordered" id="tblJurnal">
+          <thead>
+            <tr>
+              <th style="width:35%">Akun</th>
+              <th style="width:28%">Keterangan</th>
+              <th style="width:17%">Debet (Rp)</th>
+              <th style="width:17%">Kredit (Rp)</th>
+              <th style="width:3%"></th>
+            </tr>
+          </thead>
+          <tbody id="entriesBody">
+            <tr class="entry-row">
+              <td>
+                <select name="account_id[]" class="form-select form-select-sm akun-select" onchange="tampilPanduan(this)">
+                  <option value="">-- Pilih Akun --</option>
+                  {% for a in akun_list %}
+                  <option value="{{ a.id }}" data-type="{{ a.type }}" data-normal="{{ a.normal_balance }}">{{ a.code }} - {{ a.name }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td><input type="text" name="entry_desc[]" class="form-control form-control-sm" placeholder="Keterangan..."></td>
+              <td><input type="number" name="debit[]" class="form-control form-control-sm debit-field" value="" min="0" step="1" placeholder="0" oninput="hitungBalance()"></td>
+              <td><input type="number" name="credit[]" class="form-control form-control-sm credit-field" value="" min="0" step="1" placeholder="0" oninput="hitungBalance()"></td>
+              <td class="text-center"><button type="button" class="btn btn-sm btn-link text-danger" onclick="hapusBaris(this)"><i class="bi bi-x"></i></button></td>
+            </tr>
+            <tr class="entry-row">
+              <td>
+                <select name="account_id[]" class="form-select form-select-sm akun-select" onchange="tampilPanduan(this)">
+                  <option value="">-- Pilih Akun --</option>
+                  {% for a in akun_list %}
+                  <option value="{{ a.id }}" data-type="{{ a.type }}" data-normal="{{ a.normal_balance }}">{{ a.code }} - {{ a.name }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td><input type="text" name="entry_desc[]" class="form-control form-control-sm" placeholder="Keterangan..."></td>
+              <td><input type="number" name="debit[]" class="form-control form-control-sm debit-field" value="" min="0" step="1" placeholder="0" oninput="hitungBalance()"></td>
+              <td><input type="number" name="credit[]" class="form-control form-control-sm credit-field" value="" min="0" step="1" placeholder="0" oninput="hitungBalance()"></td>
+              <td class="text-center"><button type="button" class="btn btn-sm btn-link text-danger" onclick="hapusBaris(this)"><i class="bi bi-x"></i></button></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr style="background:#f8faff;font-weight:700;">
+              <td colspan="2" class="text-end">TOTAL</td>
+              <td><span id="totalDebet" class="amount text-debet">Rp 0</span></td>
+              <td><span id="totalKredit" class="amount text-kredit">Rp 0</span></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+        <div id="balanceAlert" class="alert alert-danger d-none py-2 px-3" style="font-size:0.85rem;">
+          <i class="bi bi-exclamation-triangle me-2"></i>Jurnal belum balance! Debet harus sama dengan Kredit.
+        </div>
+        <div id="balanceOk" class="alert alert-success d-none py-2 px-3" style="font-size:0.85rem;">
+          <i class="bi bi-check-circle me-2"></i>Jurnal balance!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <!-- AI Asisten Akuntan -->
+    <div class="card mb-3" style="border:2px solid #4CBDEC;border-radius:12px;overflow:hidden;">
+      <div class="card-header py-3 px-4" style="background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:#fff;border-radius:0 !important;">
+        <i class="bi bi-robot me-2"></i>Akuntan Profesional AI
+        <span class="badge rounded-pill" style="background:rgba(76,189,236,0.3);font-size:0.6rem;margin-left:6px;">BETA</span>
+      </div>
+      <div class="card-body p-3">
+        <div style="font-size:0.78rem;color:#6b7280;margin-bottom:8px;">
+          Ceritakan situasi transaksi yang terjadi, AI akan buatkan entri jurnalnya untuk Anda.
+        </div>
+        <textarea id="aiPrompt" class="form-control form-control-sm" rows="3"
+                  placeholder="Contoh: Hari ini kita menerima pembayaran jasa survei geolistrik dari PT ABC sebesar Rp50.000.000 via transfer BCA"
+                  style="font-size:0.82rem;border-radius:8px;resize:vertical;"></textarea>
+        <button type="button" class="btn btn-sm w-100 mt-2" id="btnAiSuggest" onclick="askAiSuggestion()"
+                style="background:linear-gradient(135deg,#4CBDEC,#2d6a9f);color:#fff;border:none;border-radius:8px;font-weight:600;">
+          <i class="bi bi-magic me-1"></i>Bantu Saya Buat Jurnal
+        </button>
+
+        <!-- Loading Indicator -->
+        <div id="aiLoadingBox" style="display:none;" class="mt-3">
+          <div class="p-3 rounded-3" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #93c5fd;">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+              <span class="fw-600" style="font-size:0.82rem;color:#1d4ed8;" id="aiLoadingTitle">AI sedang menganalisis...</span>
+            </div>
+            <div id="aiLoadingStatus" style="font-size:0.75rem;color:#6b7280;">Mengirim ke server AI...</div>
+            <div class="progress mt-2" style="height:4px;border-radius:4px;">
+              <div id="aiLoadingBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                   style="width:10%;background:linear-gradient(90deg,#4CBDEC,#2d6a9f);"></div>
+            </div>
+            <div class="d-flex justify-content-between mt-1">
+              <span id="aiLoadingStep" style="font-size:0.7rem;color:#9ca3af;">Langkah 1/3</span>
+              <span id="aiLoadingTimer" style="font-size:0.7rem;color:#9ca3af;font-family:monospace;">0 detik</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hasil AI -->
+        <div id="aiResultBox" style="display:none;" class="mt-3">
+          <div class="p-3 rounded-3" style="background:#f0fdf4;border:1px solid #bbf7d0;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-600" style="font-size:0.8rem;color:#15803d;">
+                <i class="bi bi-check-circle me-1"></i>Saran Jurnal dari AI
+              </span>
+              <span id="aiProviderBadge" class="badge" style="font-size:0.6rem;background:#dcfce7;color:#166534;"></span>
+            </div>
+            <div id="aiResultContent" style="font-size:0.8rem;"></div>
+            <div id="aiExplanation" class="mt-2 p-2 rounded" style="background:#fff;font-size:0.78rem;color:#374151;border:1px solid #e5e7eb;"></div>
+            <div class="d-flex gap-2 mt-2">
+              <button type="button" class="btn btn-sm btn-success flex-fill" onclick="applyAiSuggestion()">
+                <i class="bi bi-check-lg me-1"></i>Terapkan ke Form
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('aiResultBox').style.display='none';">
+                <i class="bi bi-x"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="aiErrorBox" style="display:none;" class="mt-2"></div>
+      </div>
+    </div>
+
+    <div class="card p-4 mb-3" style="background:linear-gradient(135deg,#1a3a5c,#2d6a9f);color:#fff;">
+      <div style="font-size:0.75rem;opacity:0.7;text-transform:uppercase;">Panduan Entri Jurnal</div>
+      <ul class="mt-2 mb-0" style="font-size:0.8rem;opacity:0.9;padding-left:20px;">
+        <li>Total Debet harus = Total Kredit</li>
+        <li>Minimal 2 baris entri</li>
+        <li>Aset naik: Debet | turun: Kredit</li>
+        <li>Kewajiban naik: Kredit | turun: Debet</li>
+        <li>Pendapatan: Kredit</li>
+        <li>Biaya: Debet</li>
+      </ul>
+    </div>
+    <div class="card p-4 mb-3 border-0" style="background:#fff7ed;">
+      <div class="fw-600 mb-2" style="color:#9a3412;">Kapan pakai Jurnal Penyesuaian?</div>
+      <div class="small text-muted">
+        Gunakan untuk penyusutan, biaya masih harus dibayar, pendapatan diterima dimuka, biaya dibayar dimuka, dan koreksi cut-off akhir periode.
+      </div>
+    </div>
+    <div class="d-grid gap-2">
+      <button type="submit" class="btn btn-primary" id="btnSimpan">
+        <i class="bi bi-check-circle me-2"></i>Simpan Jurnal
+      </button>
+      <a href="{{ url_for('jurnal_list') }}" class="btn btn-outline-secondary">Batal</a>
+    </div>
+  </div>
+</div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Data akun lengkap dengan tipe dan saldo normal
+// FIX T-03: gunakan |tojson untuk mencegah XSS dari karakter spesial
+// di nama akun (mis. ", </script>, ${) — JSON-safe di konteks JavaScript.
+const akunData = {
+  {% for a in akun_list %}
+  {{ (a.id|string)|tojson }}: {
+    name: {{ a.name|tojson }},
+    code: {{ a.code|tojson }},
+    type: {{ a.type|tojson }},
+    normal: {{ a.normal_balance|tojson }}
+  }{% if not loop.last %},{% endif %}
+  {% endfor %}
+};
+
+// Panduan per tipe akun
+const panduanAkun = {
+  ASSET: {
+    warna: '#1d4ed8', bg: '#dbeafe',
+    normal: 'DEBET',
+    debet: '✅ Aset BERTAMBAH (uang masuk, beli barang/alat)',
+    kredit: '⬇️ Aset BERKURANG (uang keluar, jual barang)'
+  },
+  LIABILITY: {
+    warna: '#dc2626', bg: '#fee2e2',
+    normal: 'KREDIT',
+    debet: '⬇️ Kewajiban BERKURANG (bayar hutang)',
+    kredit: '✅ Kewajiban BERTAMBAH (dapat hutang/pinjaman baru)'
+  },
+  EQUITY: {
+    warna: '#7c3aed', bg: '#f3e8ff',
+    normal: 'KREDIT',
+    debet: '⬇️ Modal BERKURANG (pemilik ambil uang/rugi)',
+    kredit: '✅ Modal BERTAMBAH (pemilik setor modal/laba)'
+  },
+  REVENUE: {
+    warna: '#15803d', bg: '#dcfce7',
+    normal: 'KREDIT',
+    debet: '⬇️ Koreksi/pembatalan pendapatan',
+    kredit: '✅ MENCATAT PENDAPATAN dari jasa yang diberikan'
+  },
+  EXPENSE: {
+    warna: '#d97706', bg: '#fef3c7',
+    normal: 'DEBET',
+    debet: '✅ MENCATAT BEBAN/BIAYA yang dikeluarkan',
+    kredit: '⬇️ Koreksi/pembatalan biaya'
+  }
+};
+
+// FIX T-03: build option DOM nodes pakai textContent (tidak innerHTML)
+// agar nama akun yang mengandung HTML/< tidak dieksekusi sebagai markup.
+function buildOptionsHTML() {
+  const frag = document.createElement('select');
+  const empty = document.createElement('option');
+  empty.value = '';
+  empty.textContent = '-- Pilih Akun --';
+  frag.appendChild(empty);
+  Object.entries(akunData).forEach(([id, a]) => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.setAttribute('data-type', a.type);
+    opt.setAttribute('data-normal', a.normal);
+    opt.textContent = a.code + ' - ' + a.name;
+    frag.appendChild(opt);
+  });
+  return frag.innerHTML; // innerHTML dari <select> yang elemen optionnya dibangun via textContent → aman
+}
+const akunOptions = (function(){
+  // Hilangkan wrapper <option value="">-- Pilih --</option> pertama
+  // sehingga konsisten dengan sintaks lama di buatSelectAkun.
+  const sel = document.createElement('select');
+  Object.entries(akunData).forEach(([id, a]) => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.setAttribute('data-type', a.type);
+    opt.setAttribute('data-normal', a.normal);
+    opt.textContent = a.code + ' - ' + a.name;
+    sel.appendChild(opt);
+  });
+  return sel.innerHTML;
+})();
+
+// Format PUEBI: Rp1.500.000,00 (tanpa spasi, titik=ribuan, koma=desimal)
+const REDENOMINASI = {{ 'true' if redenominasi else 'false' }};
+
+function fmtRp(v) {
+  if (!v || isNaN(v)) v = 0;
+  const tampil = REDENOMINASI ? v / 1000 : v;
+  const neg = tampil < 0;
+  const fmt = Math.abs(tampil).toLocaleString('id-ID', {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  return (neg ? '−' : '') + 'Rp' + fmt;
+}
+
+// Tampilkan panduan saat akun dipilih
+function tampilPanduan(selectEl) {
+  const row = selectEl.closest('.entry-row');
+  let box = row.querySelector('.panduan-box');
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'panduan-box';
+    box.style.cssText = 'font-size:0.75rem;margin-top:4px;padding:6px 10px;border-radius:6px;line-height:1.5;';
+    selectEl.parentNode.appendChild(box);
+  }
+
+  const id = selectEl.value;
+  if (!id || !akunData[id]) { box.innerHTML = ''; return; }
+
+  const akun = akunData[id];
+  const p = panduanAkun[akun.type];
+  if (!p) return;
+
+  box.style.background = p.bg;
+  box.style.color = p.warna;
+  // FIX T-03: escape user-controlled akun.code/akun.name via textContent
+  // agar nama akun yang mengandung <script> atau karakter HTML lain aman.
+  box.textContent = '';
+  const title = document.createElement('strong');
+  title.textContent = akun.code + ' — ' + akun.name;
+  const br1 = document.createElement('br');
+  const badge = document.createElement('span');
+  badge.style.cssText = `background:${p.warna};color:#fff;border-radius:4px;padding:1px 6px;font-size:0.7rem;`;
+  badge.textContent = 'Saldo Normal: ' + p.normal;
+  const wrap = document.createElement('div');
+  wrap.style.marginTop = '4px';
+  // p.debet/p.kredit berasal dari dict hard-coded (panduanAkun) — aman sebagai HTML,
+  // tapi tetap aman juga sebagai textContent.
+  const lineD = document.createElement('div');
+  lineD.innerHTML = '<strong>Di DEBET:</strong> ';
+  lineD.appendChild(document.createTextNode(p.debet));
+  const lineK = document.createElement('div');
+  lineK.innerHTML = '<strong>Di KREDIT:</strong> ';
+  lineK.appendChild(document.createTextNode(p.kredit));
+  wrap.appendChild(lineD);
+  wrap.appendChild(lineK);
+  box.appendChild(title);
+  box.appendChild(br1);
+  box.appendChild(badge);
+  box.appendChild(wrap);
+
+  // Auto-highlight kolom yang sesuai saldo normal
+  const debitInput = row.querySelector('.debit-field');
+  const creditInput = row.querySelector('.credit-field');
+  if (akun.normal === 'DEBIT') {
+    debitInput.style.borderColor = '#22c55e';
+    debitInput.style.background = '#f0fdf4';
+    creditInput.style.borderColor = '';
+    creditInput.style.background = '';
+    debitInput.placeholder = '← ISI DI SINI (normal)';
+    creditInput.placeholder = '0';
+  } else {
+    creditInput.style.borderColor = '#22c55e';
+    creditInput.style.background = '#f0fdf4';
+    debitInput.style.borderColor = '';
+    debitInput.style.background = '';
+    creditInput.placeholder = '← ISI DI SINI (normal)';
+    debitInput.placeholder = '0';
+  }
+}
+
+function hitungBalance() {
+  let d=0, c=0;
+  document.querySelectorAll('.debit-field').forEach(f => d+=parseFloat(f.value)||0);
+  document.querySelectorAll('.credit-field').forEach(f => c+=parseFloat(f.value)||0);
+  document.getElementById('totalDebet').textContent = fmtRp(d);
+  document.getElementById('totalKredit').textContent = fmtRp(c);
+  const ok = Math.abs(d-c) < 0.01 && d > 0;
+  document.getElementById('balanceOk').classList.toggle('d-none', !ok);
+  document.getElementById('balanceAlert').classList.toggle('d-none', ok || d==0);
+}
+
+function buatSelectAkun() {
+  return `<select name="account_id[]" class="form-select form-select-sm akun-select" onchange="tampilPanduan(this)">
+    <option value="">-- Pilih Akun --</option>${akunOptions}
+  </select>`;
+}
+
+function tambahBaris() {
+  const body = document.getElementById('entriesBody');
+  const row = document.createElement('tr');
+  row.className = 'entry-row';
+  row.innerHTML = `
+    <td>${buatSelectAkun()}</td>
+    <td><input type="text" name="entry_desc[]" class="form-control form-control-sm" placeholder="Keterangan..."></td>
+    <td><input type="number" name="debit[]" class="form-control form-control-sm debit-field" value="" min="0" step="1" placeholder="0" oninput="hitungBalance()"></td>
+    <td><input type="number" name="credit[]" class="form-control form-control-sm credit-field" value="" min="0" step="1" placeholder="0" oninput="hitungBalance()"></td>
+    <td class="text-center"><button type="button" class="btn btn-sm btn-link text-danger" onclick="hapusBaris(this)"><i class="bi bi-x"></i></button></td>
+  `;
+  body.appendChild(row);
+}
+
+function hapusBaris(btn) {
+  const rows = document.querySelectorAll('.entry-row');
+  if(rows.length>2) { btn.closest('.entry-row').remove(); hitungBalance(); }
+  else alert('Minimal 2 baris!');
+}
+
+// Pasang event listener ke select yang sudah ada di halaman
+document.querySelectorAll('.akun-select').forEach(sel => {
+  sel.addEventListener('change', () => tampilPanduan(sel));
+});
+
+const journalTypeSelect = document.querySelector('select[name="journal_type"]');
+const dateInput = document.querySelector('input[name="date"]');
+const adjustmentBox = document.getElementById('adjustmentBox');
+const autoReverse = document.getElementById('autoReverse');
+const reverseDateWrap = document.getElementById('reverseDateWrap');
+const reverseDateInput = document.getElementById('reverseDate');
+
+function getNextMonthStart(value) {
+  const base = value ? new Date(value + 'T00:00:00') : new Date();
+  if (Number.isNaN(base.getTime())) return reverseDateInput.value;
+  const next = new Date(base.getFullYear(), base.getMonth() + 1, 1);
+  const yyyy = next.getFullYear();
+  const mm = String(next.getMonth() + 1).padStart(2, '0');
+  const dd = String(next.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function syncAdjustmentOptions() {
+  const isAdjustment = journalTypeSelect.value === 'PENYESUAIAN';
+  adjustmentBox.classList.toggle('d-none', !isAdjustment);
+  if (!isAdjustment) {
+    autoReverse.checked = false;
+  }
+  syncAutoReverse();
+}
+
+function syncAutoReverse() {
+  const showReverse = journalTypeSelect.value === 'PENYESUAIAN' && autoReverse.checked;
+  reverseDateWrap.classList.toggle('d-none', !showReverse);
+  reverseDateInput.required = showReverse;
+  if (showReverse && !reverseDateInput.value) {
+    reverseDateInput.value = getNextMonthStart(dateInput.value);
+  }
+}
+
+journalTypeSelect.addEventListener('change', syncAdjustmentOptions);
+autoReverse.addEventListener('change', syncAutoReverse);
+dateInput.addEventListener('change', () => {
+  if (journalTypeSelect.value === 'PENYESUAIAN' && autoReverse.checked) {
+    reverseDateInput.value = getNextMonthStart(dateInput.value);
+  }
+});
+
+syncAdjustmentOptions();
+
+// ── AI Akuntan Profesional ─────────────────────────────────────────────
+let lastAiSuggestion = null;
+
+let _aiTimer = null;
+let _aiSeconds = 0;
+
+const AI_LOADING_STEPS = [
+  { at: 0,  pct: 10,  step: 'Langkah 1/3', title: 'Mengirim ke AI...', status: 'Menghubungi server AI dan mengirim data bagan akun...' },
+  { at: 3,  pct: 35,  step: 'Langkah 2/3', title: 'AI sedang menganalisis...', status: 'Membaca bagan akun perusahaan dan menganalisis situasi transaksi...' },
+  { at: 8,  pct: 60,  step: 'Langkah 2/3', title: 'AI sedang menyusun jurnal...', status: 'Menentukan akun debit/kredit yang tepat dan menghitung nominal...' },
+  { at: 15, pct: 80,  step: 'Langkah 3/3', title: 'Hampir selesai...', status: 'Memvalidasi keseimbangan debit-kredit dan menyusun penjelasan...' },
+  { at: 25, pct: 90,  step: 'Langkah 3/3', title: 'Menunggu respons AI...', status: 'Respons AI sedang dalam perjalanan, mohon tunggu sebentar lagi...' },
+];
+
+function _startAiLoading() {
+  _aiSeconds = 0;
+  const box = document.getElementById('aiLoadingBox');
+  box.style.display = '';
+  document.getElementById('aiLoadingBar').style.width = '10%';
+  document.getElementById('aiLoadingTimer').textContent = '0 detik';
+  document.getElementById('aiLoadingTitle').textContent = 'Mengirim ke AI...';
+  document.getElementById('aiLoadingStatus').textContent = 'Menghubungi server AI dan mengirim data bagan akun...';
+  document.getElementById('aiLoadingStep').textContent = 'Langkah 1/3';
+
+  _aiTimer = setInterval(() => {
+    _aiSeconds++;
+    document.getElementById('aiLoadingTimer').textContent = _aiSeconds + ' detik';
+    // Update progress berdasarkan waktu
+    for (let i = AI_LOADING_STEPS.length - 1; i >= 0; i--) {
+      if (_aiSeconds >= AI_LOADING_STEPS[i].at) {
+        document.getElementById('aiLoadingBar').style.width = AI_LOADING_STEPS[i].pct + '%';
+        document.getElementById('aiLoadingTitle').textContent = AI_LOADING_STEPS[i].title;
+        document.getElementById('aiLoadingStatus').textContent = AI_LOADING_STEPS[i].status;
+        document.getElementById('aiLoadingStep').textContent = AI_LOADING_STEPS[i].step;
+        break;
+      }
+    }
+  }, 1000);
+}
+
+function _stopAiLoading() {
+  if (_aiTimer) { clearInterval(_aiTimer); _aiTimer = null; }
+  document.getElementById('aiLoadingBox').style.display = 'none';
+}
+
+function askAiSuggestion() {
+  const prompt = document.getElementById('aiPrompt').value.trim();
+  if (!prompt) { showAiError('Ceritakan dulu situasi transaksinya.'); return; }
+
+  const btn = document.getElementById('btnAiSuggest');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memproses...';
+  document.getElementById('aiResultBox').style.display = 'none';
+  document.getElementById('aiErrorBox').style.display = 'none';
+
+  _startAiLoading();
+
+  fetch('/api/ai/suggest-journal', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt })
+  })
+  .then(r => r.json())
+  .then(data => {
+    _stopAiLoading();
+    if (data.ok && data.data) {
+      lastAiSuggestion = data.data;
+      renderAiResult(data.data, data.provider, data.model);
+    } else {
+      showAiError(data.error || 'AI tidak bisa memproses. Coba lagi.');
+    }
+  })
+  .catch(err => {
+    _stopAiLoading();
+    showAiError('Gagal menghubungi AI. Periksa koneksi internet dan API key di Pengaturan.');
+  })
+  .finally(() => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-magic me-1"></i>Bantu Saya Buat Jurnal';
+  });
+}
+
+function renderAiResult(result, provider, model) {
+  const box = document.getElementById('aiResultBox');
+  const content = document.getElementById('aiResultContent');
+  const explanation = document.getElementById('aiExplanation');
+  const badge = document.getElementById('aiProviderBadge');
+
+  badge.textContent = `${provider} · ${model}`;
+
+  // Render tabel entri saran
+  let html = `<div class="fw-600 mb-1">${escHtml(result.description || '')}</div>`;
+  html += '<table class="table table-sm mb-0" style="font-size:0.78rem;">';
+  html += '<thead><tr><th>Akun</th><th class="text-end">Debit</th><th class="text-end">Kredit</th></tr></thead><tbody>';
+  let totalD = 0, totalC = 0;
+  (result.entries || []).forEach(e => {
+    const d = e.debit || 0;
+    const c = e.credit || 0;
+    totalD += d; totalC += c;
+    html += `<tr>
+      <td>${escHtml(e.account_code)} — ${escHtml(e.account_name)}</td>
+      <td class="text-end ${d > 0 ? 'text-debet fw-600' : ''}">${d > 0 ? fmtRp(d) : ''}</td>
+      <td class="text-end ${c > 0 ? 'text-kredit fw-600' : ''}">${c > 0 ? fmtRp(c) : ''}</td>
+    </tr>`;
+  });
+  const balanced = Math.abs(totalD - totalC) < 0.01;
+  html += `<tr style="background:#f8faff;font-weight:700;">
+    <td>TOTAL</td>
+    <td class="text-end">${fmtRp(totalD)}</td>
+    <td class="text-end">${fmtRp(totalC)}</td>
+  </tr>`;
+  html += '</tbody></table>';
+  if (!balanced) {
+    html += '<div class="text-danger mt-1" style="font-size:0.75rem;"><i class="bi bi-exclamation-triangle me-1"></i>Peringatan: saran AI tidak balance!</div>';
+  }
+  content.innerHTML = html;
+
+  // Render penjelasan edukatif
+  explanation.innerHTML = `<i class="bi bi-lightbulb me-1" style="color:#d97706;"></i><strong>Penjelasan:</strong> ${escHtml(result.explanation || '')}`;
+
+  box.style.display = '';
+}
+
+function applyAiSuggestion() {
+  if (!lastAiSuggestion || !lastAiSuggestion.entries) return;
+
+  // Isi deskripsi jurnal
+  const descInput = document.querySelector('input[name="description"]');
+  if (lastAiSuggestion.description && descInput) {
+    descInput.value = lastAiSuggestion.description;
+  }
+
+  // Set jenis jurnal
+  const typeSelect = document.querySelector('select[name="journal_type"]');
+  if (lastAiSuggestion.journal_type && typeSelect) {
+    typeSelect.value = lastAiSuggestion.journal_type;
+    syncAdjustmentOptions();
+  }
+
+  // Hapus semua baris entri yang ada
+  const body = document.getElementById('entriesBody');
+  body.innerHTML = '';
+
+  // Tambahkan baris untuk setiap entri AI
+  lastAiSuggestion.entries.forEach(entry => {
+    const row = document.createElement('tr');
+    row.className = 'entry-row';
+    row.innerHTML = `
+      <td>${buatSelectAkun()}</td>
+      <td><input type="text" name="entry_desc[]" class="form-control form-control-sm" value="${escAttr(entry.description || '')}"></td>
+      <td><input type="number" name="debit[]" class="form-control form-control-sm debit-field" value="${entry.debit || ''}" min="0" step="1" oninput="hitungBalance()"></td>
+      <td><input type="number" name="credit[]" class="form-control form-control-sm credit-field" value="${entry.credit || ''}" min="0" step="1" oninput="hitungBalance()"></td>
+      <td class="text-center"><button type="button" class="btn btn-sm btn-link text-danger" onclick="hapusBaris(this)"><i class="bi bi-x"></i></button></td>
+    `;
+    body.appendChild(row);
+
+    // Set akun berdasarkan kode
+    const select = row.querySelector('select[name="account_id[]"]');
+    const code = entry.account_code;
+    if (code && select) {
+      for (const opt of select.options) {
+        if (opt.textContent.startsWith(code + ' ')) {
+          opt.selected = true;
+          tampilPanduan(select);
+          break;
+        }
+      }
+    }
+  });
+
+  hitungBalance();
+  document.getElementById('aiResultBox').style.display = 'none';
+
+  // Scroll ke tabel jurnal
+  document.getElementById('tblJurnal').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function showAiError(msg) {
+  const el = document.getElementById('aiErrorBox');
+  el.innerHTML = `<div class="alert alert-warning py-2 px-3 mb-0" style="font-size:0.78rem;border-radius:8px;">
+    <i class="bi bi-exclamation-triangle me-1"></i>${escHtml(msg)}
+  </div>`;
+  el.style.display = '';
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+function escAttr(s) {
+  return (s || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+</script>
+{% endblock %}

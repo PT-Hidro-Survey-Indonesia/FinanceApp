@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard — {{ bulan_ini }}{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card bg-kpi-1">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Total Piutang Aktif</div>
+          <div class="kpi-value">{{ rupiah(total_piutang) }}</div>
+          <div class="kpi-sub">Belum diterima</div>
+        </div>
+        <i class="bi bi-file-earmark-text kpi-icon"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card bg-kpi-2">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Invoice Bulan Ini</div>
+          <div class="kpi-value">{{ rupiah(total_invoice_bulan) }}</div>
+          <div class="kpi-sub">Total diterbitkan</div>
+        </div>
+        <i class="bi bi-receipt kpi-icon"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card bg-kpi-3">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Penerimaan Bulan Ini</div>
+          <div class="kpi-value">{{ rupiah(total_penerimaan_bulan) }}</div>
+          <div class="kpi-sub">Kas masuk</div>
+        </div>
+        <i class="bi bi-cash-stack kpi-icon"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card bg-kpi-4">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Pengeluaran Bulan Ini</div>
+          <div class="kpi-value">{{ rupiah(total_pengeluaran_bulan) }}</div>
+          <div class="kpi-sub">{{ total_proyek_aktif }} proyek aktif</div>
+        </div>
+        <i class="bi bi-wallet2 kpi-icon"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts & Recent -->
+<div class="row g-3 mb-4">
+  <!-- Grafik Arus Kas -->
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">
+        <span><i class="bi bi-graph-up text-primary me-2"></i>Arus Kas 6 Bulan Terakhir</span>
+      </div>
+      <div class="card-body p-4">
+        <canvas id="chartArusKas" height="80"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribusi Layanan -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-pie-chart text-primary me-2"></i>Pendapatan per Layanan
+      </div>
+      <div class="card-body p-4">
+        {% if layanan_rev %}
+          <canvas id="chartLayanan" height="160"></canvas>
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-bar-chart-fill" style="font-size:3rem;opacity:0.2;"></i>
+            <p class="mt-2 mb-0 small">Belum ada data pendapatan</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Invoice Terbaru -->
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">
+        <span><i class="bi bi-receipt me-2"></i>Invoice Terbaru</span>
+        <a href="{{ url_for('faktur_list') }}" class="btn btn-sm btn-outline-primary">Semua Invoice</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th class="px-4">No. Invoice</th>
+              <th>Klien</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in invoices_terbaru %}
+            <tr onclick="location.href='{{ url_for('faktur_detail', id=inv.id) }}'" style="cursor:pointer">
+              <td class="px-4">
+                <span class="fw-600 text-navy">{{ inv.invoice_number }}</span>
+                <div class="text-muted" style="font-size:0.75rem;">{{ inv.date }}</div>
+              </td>
+              <td>{{ inv.client_name }}</td>
+              <td class="amount">{{ rupiah(inv.total) }}</td>
+              <td><span class="badge-status status-{{ inv.status }}">{{ inv.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">Belum ada invoice</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Piutang Jatuh Tempo -->
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header py-3 px-4" style="color:#dc2626;">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>Piutang Jatuh Tempo
+      </div>
+      <div class="card-body p-0">
+        {% if piutang_jatuh_tempo %}
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th class="px-4">Invoice</th>
+              <th>Sisa</th>
+              <th>Lewat</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in piutang_jatuh_tempo %}
+            <tr>
+              <td class="px-4">
+                <div class="fw-600" style="font-size:0.8rem;">{{ p.invoice_number }}</div>
+                <div class="text-muted" style="font-size:0.75rem;">{{ p.name }}</div>
+              </td>
+              <td class="amount text-danger">{{ rupiah(p.sisa) }}</td>
+              <td><span class="badge bg-danger">{{ p.hari_lewat }}h</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center text-muted py-5">
+          <i class="bi bi-check-circle-fill text-success" style="font-size:2.5rem;"></i>
+          <p class="mt-2 mb-0 small">Tidak ada piutang jatuh tempo</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card mt-3">
+      <div class="card-header py-3 px-4"><i class="bi bi-lightning-fill text-warning me-2"></i>Aksi Cepat</div>
+      <div class="card-body p-3">
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('faktur_buat') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-circle me-2"></i>Buat Invoice Baru
+          </a>
+          <a href="{{ url_for('pengeluaran_tambah') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-dash-circle me-2"></i>Catat Pengeluaran
+          </a>
+          <a href="{{ url_for('jurnal_tambah') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-journal-plus me-2"></i>Input Jurnal Manual
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Chart Arus Kas
+// FIX T-11: pakai |tojson (JSON-safe untuk konteks JS) bukan |safe agar
+// aman bila label/angka kelak mengandung karakter spesial.
+const ctxAK = document.getElementById('chartArusKas').getContext('2d');
+new Chart(ctxAK, {
+  type: 'bar',
+  data: {
+    labels: {{ chart_labels|tojson }},
+    datasets: [{
+      label: 'Penerimaan',
+      data: {{ chart_pendapatan|tojson }},
+      backgroundColor: 'rgba(76,189,236,0.7)',
+      borderColor: '#4CBDEC',
+      borderWidth: 1,
+      borderRadius: 6,
+    },{
+      label: 'Pengeluaran',
+      data: {{ chart_pengeluaran|tojson }},
+      backgroundColor: 'rgba(220,38,38,0.5)',
+      borderColor: '#dc2626',
+      borderWidth: 1,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive:true,
+    plugins:{ legend:{ position:'top', labels:{ font:{size:12} } } },
+    scales:{
+      y:{ beginAtZero:true,
+          ticks:{ callback: v => 'Rp '+new Intl.NumberFormat('id').format(v) }
+      }
+    }
+  }
+});
+
+// Chart Layanan
+{% if layanan_rev %}
+const ctxL = document.getElementById('chartLayanan').getContext('2d');
+const layananData = {{ layanan_rev|map(attribute='total')|list|tojson }};
+// FIX T-12: gunakan |tojson untuk escape nama akun (JSON array of strings)
+const layananLabels = {{ layanan_rev|map(attribute='name')|list|tojson }}.map(n => (n||'').length > 20 ? (n.substring(0,20) + '...') : n);
+new Chart(ctxL, {
+  type: 'doughnut',
+  data: {
+    labels: layananLabels,
+    datasets:[{ data: layananData,
+      backgroundColor:['#1a3a5c','#4CBDEC','#0f766e','#7c3aed','#dc2626','#d97706','#059669','#2563eb'],
+      borderWidth:2, borderColor:'#fff'
+    }]
+  },
+  options:{ responsive:true, plugins:{ legend:{ position:'bottom', labels:{ font:{size:10} } } } }
+});
+{% endif %}
+</script>
+{% endblock %}

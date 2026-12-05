@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Buku Besar{% endblock %}
+{% block page_title %}Buku Besar (General Ledger){% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body p-3">
+    <form class="row g-2 align-items-end" method="GET">
+      <div class="col-md-4">
+        <label class="form-label mb-1">Akun</label>
+        <select name="account_id" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">-- Pilih Akun --</option>
+          {% for a in akun_list %}
+          <option value="{{ a.id }}" {% if account_id and account_id|int==a.id %}selected{% endif %}>
+            {{ a.code }} - {{ a.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label mb-1">Dari Tanggal</label>
+        <input type="date" name="dari" value="{{ dari }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label mb-1">Sampai Tanggal</label>
+        <input type="date" name="sampai" value="{{ sampai }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary btn-sm w-100"><i class="bi bi-search me-1"></i>Tampilkan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if akun_terpilih %}
+<div class="card">
+  <div class="card-header py-3 px-4">
+    <div class="d-flex justify-content-between align-items-center">
+      <span>
+        <strong class="text-navy">{{ akun_terpilih.code }} — {{ akun_terpilih.name }}</strong>
+        <span class="badge bg-secondary ms-2">{{ akun_terpilih.type }}</span>
+        <span class="badge {{ 'bg-primary' if akun_terpilih.normal_balance=='DEBIT' else 'bg-success' }} ms-1">Normal: {{ akun_terpilih.normal_balance }}</span>
+      </span>
+      <button onclick="window.print()" class="btn btn-sm btn-outline-secondary no-print"><i class="bi bi-printer me-1"></i>Cetak</button>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <table class="table mb-0" style="font-size:0.875rem;">
+      <thead>
+        <tr>
+          <th class="px-4">Tanggal</th>
+          <th>No. Jurnal</th>
+          <th>Keterangan</th>
+          <th class="text-end">Debet</th>
+          <th class="text-end">Kredit</th>
+          <th class="text-end">Saldo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td class="px-4">{{ e.date }}</td>
+          <td>{{ e.journal_number }}</td>
+          <td>{{ e.j_desc }}{% if e.description %} <span class="text-muted">({{ e.description }})</span>{% endif %}</td>
+          <td class="text-end amount text-debet">{% if e.debit > 0 %}{{ rupiah(e.debit) }}{% endif %}</td>
+          <td class="text-end amount text-kredit">{% if e.credit > 0 %}{{ rupiah(e.credit) }}{% endif %}</td>
+          <td class="text-end amount fw-600 {{ 'text-danger' if e.saldo < 0 else '' }}">{{ rupiah(e.saldo|abs) }}{{ ' (Kr)' if e.saldo < 0 else '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada transaksi pada periode ini</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if entries %}
+      <tfoot style="background:#f8faff;font-weight:700;">
+        <tr>
+          <td colspan="5" class="px-4 text-end">Saldo Akhir:</td>
+          <td class="text-end amount-lg {{ 'text-danger' if saldo_akhir < 0 else 'text-navy' }}">
+            {{ rupiah(saldo_akhir|abs) }}{{ ' (Kredit)' if saldo_akhir < 0 else ' (Debet)' }}
+          </td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center text-muted py-5">
+    <i class="bi bi-book" style="font-size:3rem;opacity:0.2;"></i>
+    <p class="mt-3 mb-0">Pilih akun untuk melihat riwayat transaksi</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

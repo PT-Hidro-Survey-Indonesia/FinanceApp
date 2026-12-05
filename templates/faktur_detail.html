@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}{{ inv.invoice_number }}{% endblock %}
+{% block page_title %}Detail Invoice — {{ inv.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <a href="{{ url_for('faktur_list') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Kembali
+  </a>
+  <div class="d-flex gap-2">
+    {% if inv.status not in ['LUNAS','DIBATALKAN'] %}
+    <a href="{{ url_for('pembayaran_catat', invoice_id=inv.id) }}" class="btn btn-sm btn-success">
+      <i class="bi bi-cash-stack me-1"></i>Catat Pembayaran
+    </a>
+    {% endif %}
+    <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-printer me-1"></i>Cetak
+    </button>
+    {% if inv.status not in ['LUNAS','DIBATALKAN'] and current_user and current_user['role'] == 'ADMIN' %}
+      {% if inv.amount_paid and inv.amount_paid > 0 %}
+      <button type="button" class="btn btn-sm btn-outline-danger" onclick="alert('Tidak bisa membatalkan faktur yang sudah menerima pembayaran. Silakan hapus Riwayat Penerimaan Pembayaran di bagian bawah halaman ini terlebih dahulu.')">
+        <i class="bi bi-x-circle me-1"></i>Batalkan
+      </button>
+      {% else %}
+      <form action="{{ url_for('faktur_hapus', id=inv.id) }}" method="POST"
+        onsubmit="return confirm('Batalkan invoice {{ inv.invoice_number }}? Jurnal otomatis akan di-reverse.')">
+        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Batalkan</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<!-- Invoice Document -->
+<div class="card" style="max-width:800px;margin:0 auto;">
+  <div class="card-body p-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-start mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          {% if settings and settings.logo_data %}
+          <img src="{{ settings.logo_data }}" style="height:45px; object-fit:contain;" alt="Logo">
+          {% else %}
+          <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+            <path d="M20 4L36 14V26L20 36L4 26V14L20 4Z" fill="#1a3a5c" stroke="#4CBDEC" stroke-width="1.5" />
+            <path d="M10 22C12 20 14 18 16 22C18 26 20 24 22 22C24 20 26 18 28 22" stroke="#4CBDEC" stroke-width="2"
+              stroke-linecap="round" />
+          </svg>
+          {% endif %}
+          <div>
+            <div style="font-weight:800;font-size:1.2rem;color:#1a3a5c;">Hidro<span
+                style="color:#4CBDEC;">survey</span>.id</div>
+            <div style="font-size:0.7rem;color:#6b7280;">Konsultan Hidrogeologi Spesialis Air Tanah</div>
+          </div>
+        </div>
+        <div style="font-size:0.78rem;color:#6b7280;margin-top:8px;">
+          {% if settings.address %}<div>{{ settings.address }}</div>{% endif %}
+          {% if settings.phone %}<div>Telp: {{ settings.phone }}</div>{% endif %}
+          {% if settings.email %}<div>Email: {{ settings.email }}</div>{% endif %}
+          {% if settings.npwp %}<div>NPWP: {{ settings.npwp }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="text-end">
+        <div style="font-size:2rem;font-weight:800;color:#1a3a5c;letter-spacing:-1px;">FAKTUR</div>
+        <div style="font-size:1rem;font-weight:700;color:#4CBDEC;">{{ inv.invoice_number }}</div>
+        <div class="mt-2">
+          <span class="badge-status status-{{ inv.status }}" style="font-size:0.8rem;padding:6px 14px;">{{ inv.status
+            }}</span>
+        </div>
+      </div>
+    </div>
+
+    <hr style="border-color:#e5e7eb;">
+
+    <!-- Info Grid -->
+    <div class="row mb-4">
+      <div class="col-sm-6">
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:#9ca3af;letter-spacing:0.5px;">
+          Kepada</div>
+        <div style="font-weight:700;font-size:1rem;color:#111;">{{ inv.client_name }}</div>
+        {% if inv.client_address %}<div style="font-size:0.8rem;color:#6b7280;">{{ inv.client_address }}</div>{% endif
+        %}
+        {% if inv.client_npwp %}<div style="font-size:0.8rem;color:#6b7280;">NPWP: {{ inv.client_npwp }}</div>{% endif
+        %}
+        {% if inv.project_name %}<div style="font-size:0.8rem;color:#1a3a5c;margin-top:4px;"><i
+            class="bi bi-briefcase me-1"></i>Proyek: {{ inv.project_name }}</div>{% endif %}
+      </div>
+      <div class="col-sm-6 text-sm-end mt-3 mt-sm-0">
+        <table style="font-size:0.85rem;margin-left:auto;">
+          <tr>
+            <td class="pe-4 text-muted">Tanggal Invoice</td>
+            <td class="fw-600">{{ fmt_date(inv.date) }}</td>
+          </tr>
+          <tr>
+            <td class="pe-4 text-muted">Jatuh Tempo</td>
+            <td class="fw-600 {% if inv.status not in ['LUNAS','DIBATALKAN'] %}text-danger{% endif %}">{{
+              fmt_date(inv.due_date) }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <table class="table table-bordered mb-0" style="font-size:0.875rem;">
+      <thead style="background:#f8faff;">
+        <tr>
+          <th class="text-center" style="width:40px;">#</th>
+          <th>Uraian Jasa</th>
+          <th class="text-center" style="width:80px;">Qty</th>
+          <th class="text-center" style="width:60px;">Sat.</th>
+          <th class="text-end" style="width:140px;">Harga Satuan</th>
+          <th class="text-end" style="width:140px;">Jumlah</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td class="text-center text-muted">{{ loop.index }}</td>
+          <td>{{ item.description }}</td>
+          <td class="text-center">{{ item.quantity }}</td>
+          <td class="text-center">{{ item.unit }}</td>
+          <td class="text-end amount">{{ rupiah(item.unit_price) }}</td>
+          <td class="text-end amount fw-600">{{ rupiah(item.amount) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot style="background:#f8faff;">
+        <tr>
+          <td colspan="5" class="text-end fw-600">Subtotal</td>
+          <td class="text-end amount fw-600">{{ rupiah(inv.subtotal) }}</td>
+        </tr>
+        {% if inv.ppn_amount > 0 %}
+        <tr>
+          <td colspan="5" class="text-end text-muted">PPN {{ pct(inv.ppn_rate) }}</td>
+          <td class="text-end amount">{{ rupiah(inv.ppn_amount) }}</td>
+        </tr>
+        {% endif %}
+        <tr style="background:#1a3a5c;color:#fff;">
+          <td colspan="5" class="text-end fw-700" style="font-size:1rem;">TOTAL TAGIHAN NETO</td>
+          <td class="text-end amount-lg">{{ rupiah(inv.total) }}</td>
+        </tr>
+        {% if inv.pph_amount > 0 %}
+        <tr>
+          <td colspan="5" class="text-end text-muted" style="font-size:0.8rem;">PPh ({{ inv.pph_type }}) {{
+            pct(inv.pph_rate) }} — dipotong & disetor klien</td>
+          <td class="text-end amount text-danger">({{ rupiah(inv.pph_amount) }})</td>
+        </tr>
+        <tr style="background:#dbeafe;">
+          <td colspan="5" class="text-end fw-700">YANG DITAGIH KE KLIEN</td>
+          <td class="text-end amount-lg fw-700 text-navy">{{ rupiah(inv.total) }}</td>
+        </tr>
+        {% endif %}
+        {% if inv.amount_paid > 0 %}
+        <tr>
+          <td colspan="5" class="text-end text-muted">Sudah Dibayar</td>
+          <td class="text-end amount text-success">({{ rupiah(inv.amount_paid) }})</td>
+        </tr>
+        <tr>
+          <td colspan="5" class="text-end fw-700">Sisa Tagihan</td>
+          <td class="text-end amount fw-700 {{ 'text-success' if sisa <= 0.01 else 'text-danger' }}">{{ rupiah(sisa) }}
+          </td>
+        </tr>
+        {% endif %}
+      </tfoot>
+    </table>
+
+    {% if inv.notes %}
+    <div class="mt-3 p-3" style="background:#f8faff;border-radius:8px;font-size:0.8rem;color:#6b7280;">
+      <strong>Catatan:</strong> {{ inv.notes }}
+    </div>
+    {% endif %}
+
+    <!-- Blok Tanda Tangan -->
+    <div class="row mt-5 mb-2">
+      <div class="col-7"></div>
+      <!-- Kanan: Hormat kami -->
+      <div class="col-5 text-center">
+        <div style="font-size:0.78rem;color:#374151;margin-bottom:4px;">{{ settings.address.split(',')[0] if settings
+          and settings.address else 'Jakarta' }}, {{ tanggal_cetak }}<br>Hormat kami,</div>
+        {% if settings and settings.signature_data %}
+        <div style="height:70px;display:flex;align-items:center;justify-content:center;">
+          <img src="{{ settings.signature_data }}" style="max-height:65px;max-width:180px;object-fit:contain;"
+            alt="Tanda Tangan">
+        </div>
+        {% else %}
+        <div style="height:70px;border-bottom:1px solid #9ca3af;margin:0 16px;"></div>
+        {% endif %}
+        <div
+          style="font-size:0.78rem;font-weight:700;color:#1a3a5c;border-top:1px solid #9ca3af;padding-top:4px;margin-left:16px;margin-right:16px;">
+          {{ settings.signer_name if settings and settings.signer_name else settings.company_name if settings else
+          'Hidrosurvey.id' }}
+        </div>
+        <div style="font-size:0.72rem;color:#6b7280;margin-top:2px;">
+          {{ settings.signer_title if settings and settings.signer_title else 'Direktur' }}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 pt-3" style="border-top:1px solid #e5e7eb;font-size:0.75rem;color:#060607;text-align:center;">
+      Mohon transfer ke Bank BRI dengan nomor rekening <strong>0327 0109 0491 508</strong> a.n. Sonna Diwijaya. Faktur
+      ini
+      berlaku sebagai bukti transaksi yang sah. • {{ settings.website if settings }}
+    </div>
+  </div>
+</div>
+
+<!-- Riwayat Pembayaran -->
+{% if payments %}
+<div class="card mt-4 no-print" style="max-width:800px;margin:16px auto 0;">
+  <div class="card-header py-3 px-4"><i class="bi bi-clock-history me-2"></i>Riwayat Penerimaan Pembayaran</div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th class="px-4">No. Bukti</th>
+          <th>Tanggal</th>
+          <th>Metode</th>
+          <th>Jumlah</th>
+          {% if current_user and current_user['role'] == 'ADMIN' %}
+          <th class="text-center" style="width:100px;">Aksi</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td class="px-4">{{ p.payment_number }}</td>
+          <td>{{ p.date }}</td>
+          <td>{{ p.payment_method }}</td>
+          <td class="amount text-success fw-600">{{ rupiah(p.amount) }}</td>
+          {% if current_user and current_user['role'] == 'ADMIN' %}
+          <td class="text-center">
+            <form action="{{ url_for('pembayaran_hapus', id=p.id) }}" method="POST" onsubmit="return confirm('Hapus/batalkan pembayaran ini? Jurnal terkait otomatis akan di-reverse.')">
+              <button class="btn btn-sm btn-outline-danger py-0" title="Hapus Pembayaran"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

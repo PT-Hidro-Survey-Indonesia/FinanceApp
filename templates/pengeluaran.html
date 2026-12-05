@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Pengeluaran{% endblock %}
+{% block page_title %}Pengeluaran & Biaya{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cari keterangan/vendor..." class="form-control form-control-sm" style="width:220px;">
+    <input type="month" name="bulan" value="{{ bulan }}" class="form-control form-control-sm" style="width:160px;" onchange="this.form.submit()">
+    <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+  </form>
+  <a href="{{ url_for('pengeluaran_tambah') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Catat Pengeluaran</a>
+</div>
+
+<div class="card mb-3 p-3">
+  <div class="d-flex align-items-center gap-2">
+    <span class="text-muted" style="font-size:0.85rem;">Total Pengeluaran{% if bulan %} {{ bulan }}{% endif %}:</span>
+    <span class="amount-lg text-danger">{{ rupiah(total) }}</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th class="px-4">No. Pengeluaran</th>
+          <th>Tanggal</th>
+          <th>Akun Biaya</th>
+          <th>Keterangan</th>
+          <th>Proyek</th>
+          <th>Vendor</th>
+          <th class="text-end">Jumlah</th>
+          <th class="px-4"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in pengeluaran %}
+        <tr>
+          <td class="px-4 text-muted" style="font-size:0.8rem;">{{ e.expense_number }}</td>
+          <td>{{ e.date }}</td>
+          <td style="font-size:0.8rem;">
+            <span class="text-muted">{{ e.acc_code }}</span><br>{{ e.acc_name }}
+          </td>
+          <td>{{ e.description }}</td>
+          <td style="font-size:0.8rem;">{{ e.project_name or '-' }}</td>
+          <td style="font-size:0.8rem;">{{ e.vendor or '-' }}</td>
+          <td class="text-end amount fw-600 text-danger">{{ rupiah(e.amount) }}</td>
+          {% if current_user and current_user['role'] == 'ADMIN' %}
+          <td class="px-4">
+            <form action="{{ url_for('pengeluaran_hapus', id=e.id) }}" method="POST" onsubmit="return confirm('Hapus pengeluaran {{ e.expense_number }}?')">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+          {% else %}
+          <td class="px-4"></td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-5">
+          <i class="bi bi-wallet2" style="font-size:2rem;opacity:0.3;"></i>
+          <p class="mt-2 mb-0">Belum ada catatan pengeluaran</p>
+          <a href="{{ url_for('pengeluaran_tambah') }}" class="btn btn-sm btn-primary mt-2">Catat Pengeluaran</a>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

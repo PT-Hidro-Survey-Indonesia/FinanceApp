@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}RAB {{ r.rab_number }} — Hidrosurvey{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <div>
+    <h4 class="mb-0"><i class="bi bi-file-earmark-ruled"></i> {{ r.rab_number }}</h4>
+    <small class="text-muted">
+      Status:
+      {% if r.status == 'DRAFT' %}<span class="badge bg-secondary">Draft</span>
+      {% elif r.status == 'FINAL' %}<span class="badge bg-info text-dark">Final</span>
+      {% elif r.status == 'USED' %}<span class="badge bg-success">Sudah jadi Faktur</span>
+      {% elif r.status == 'CANCELLED' %}<span class="badge bg-danger">Dibatalkan</span>
+      {% else %}<span class="badge bg-light text-dark">{{ r.status }}</span>{% endif %}
+      {% if r.invoice_id %}
+        &mdash; <a href="{{ url_for('faktur_detail', id=r.invoice_id) }}">lihat faktur</a>
+      {% endif %}
+    </small>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('rab_list') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Daftar</a>
+    {% if r.status != 'USED' %}
+    <a href="{{ url_for('rab_edit', id=r.id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+    {% endif %}
+    <a href="{{ url_for('rab_export_xlsx', id=r.id) }}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-file-earmark-excel"></i> Export .xlsx
+    </a>
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+      <i class="bi bi-printer"></i> Cetak
+    </button>
+    {% if r.status != 'USED' and r.status != 'CANCELLED' and r.client_id %}
+    <form method="POST" action="{{ url_for('rab_to_faktur', id=r.id) }}" class="d-inline"
+          onsubmit="return confirm('Konversi RAB ini menjadi draft faktur? Setelah itu RAB tidak bisa diedit.');">
+      <button class="btn btn-success btn-sm"><i class="bi bi-receipt"></i> Jadikan Faktur</button>
+    </form>
+    {% endif %}
+    {% if r.status != 'USED' %}
+    <form method="POST" action="{{ url_for('rab_hapus', id=r.id) }}" class="d-inline"
+          onsubmit="return confirm('Hapus RAB ini? Tindakan tidak bisa dibatalkan.');">
+      <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body" id="rabPrintArea">
+    <div class="text-center mb-3">
+      <h3 class="mb-0">RENCANA ANGGARAN BIAYA (RAB)</h3>
+      <div class="fs-5">{{ r.title }}</div>
+    </div>
+
+    <table class="table table-sm table-borderless mb-3">
+      <tbody>
+        <tr>
+          <td style="width:140px;"><strong>No Referensi</strong></td>
+          <td>: {{ r.rab_number }}</td>
+          <td style="width:140px;"><strong>Tanggal</strong></td>
+          <td>: {{ r.date }}</td>
+        </tr>
+        <tr>
+          <td><strong>Klien</strong></td>
+          <td>: {{ r.client_name or '—' }}</td>
+          <td><strong>Proyek</strong></td>
+          <td>: {{ r.project_name or '—' }}</td>
+        </tr>
+        {% if r.location %}
+        <tr>
+          <td><strong>Lokasi</strong></td>
+          <td colspan="3">: {{ r.location }}</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+
+    {% for s in sections %}
+      <h5 class="mt-4 mb-2">{{ s.letter }}. {{ s.title }}</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width:40px;">No</th>
+              <th>Uraian</th>
+              <th style="width:160px;">Volume</th>
+              <th style="width:110px;">Satuan</th>
+              <th style="width:140px;" class="text-end">Harga Satuan</th>
+              <th style="width:150px;" class="text-end">Jumlah</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in s['items'] %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ it.description }}</td>
+              <td>{{ it.volume_text or it.quantity }}</td>
+              <td>{{ it.unit }}</td>
+              <td class="text-end">Rp {{ '{:,.0f}'.format(it.unit_price or 0).replace(',','.') }}</td>
+              <td class="text-end">Rp {{ '{:,.0f}'.format(it.amount or 0).replace(',','.') }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="table-light">
+              <td colspan="5" class="text-end"><strong>Subtotal {{ s.letter }}</strong></td>
+              <td class="text-end"><strong>Rp {{ '{:,.0f}'.format(s.subtotal or 0).replace(',','.') }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% endfor %}
+
+    <h5 class="mt-4 mb-2">Rekapitulasi</h5>
+    <table class="table table-sm table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th style="width:40px;">No</th>
+          <th>Komponen</th>
+          <th style="width:200px;" class="text-end">Jumlah</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sections %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ s.letter }}. {{ s.title }}</td>
+          <td class="text-end">Rp {{ '{:,.0f}'.format(s.subtotal or 0).replace(',','.') }}</td>
+        </tr>
+        {% endfor %}
+        {% if (r.contingency_amount or 0) > 0 %}
+        <tr>
+          <td>{{ sections|length + 1 }}</td>
+          <td>Cadangan biaya ({{ '{:.1f}'.format((r.contingency_pct or 0)*100) }}%)</td>
+          <td class="text-end">Rp {{ '{:,.0f}'.format(r.contingency_amount or 0).replace(',','.') }}</td>
+        </tr>
+        {% endif %}
+        <tr class="table-primary">
+          <td colspan="2" class="text-end"><strong>TOTAL PENAWARAN</strong></td>
+          <td class="text-end"><strong>Rp {{ '{:,.0f}'.format(grand_total or 0).replace(',','.') }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fst-italic mb-0"><strong>Terbilang:</strong> {{ terbilang }}</p>
+
+    {% if r.notes %}
+    <div class="mt-3"><strong>Catatan:</strong><br>{{ r.notes }}</div>
+    {% endif %}
+
+    <div class="row mt-5">
+      <div class="col-6"></div>
+      <div class="col-6 text-center">
+        <div>Hormat kami,</div>
+        <div style="height:80px;"></div>
+        <div><strong>{{ r.signer_name or r.company_name or '' }}</strong></div>
+        <div>{{ r.signer_title or '' }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

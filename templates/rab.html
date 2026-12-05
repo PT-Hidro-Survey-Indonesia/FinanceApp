@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}RAB — Hidrosurvey{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0"><i class="bi bi-file-earmark-ruled"></i> Rencana Anggaran Biaya (RAB)</h4>
+    <small class="text-muted">Dokumen penawaran biaya — dapat dikonversi menjadi faktur saat disepakati klien.</small>
+  </div>
+  <a href="{{ url_for('rab_baru') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Buat RAB Baru
+  </a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5">
+    <input type="text" name="q" value="{{ q or '' }}" class="form-control form-control-sm"
+           placeholder="Cari nomor, judul, atau klien...">
+  </div>
+  <div class="col-md-3">
+    <select name="status" class="form-select form-select-sm">
+      <option value="">Semua status</option>
+      <option value="DRAFT"    {% if status=='DRAFT' %}selected{% endif %}>Draft</option>
+      <option value="FINAL"    {% if status=='FINAL' %}selected{% endif %}>Final</option>
+      <option value="USED"     {% if status=='USED' %}selected{% endif %}>Sudah Jadi Faktur</option>
+      <option value="CANCELLED"{% if status=='CANCELLED' %}selected{% endif %}>Dibatalkan</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-sm btn-outline-primary w-100" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>No. RAB</th>
+          <th>Tanggal</th>
+          <th>Judul</th>
+          <th>Klien / Proyek</th>
+          <th class="text-end">Total</th>
+          <th class="text-center">Status</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><code>{{ r.rab_number }}</code></td>
+          <td>{{ r.date }}</td>
+          <td class="text-truncate" style="max-width:320px;">{{ r.title }}</td>
+          <td>
+            <div>{{ r.client_name or '—' }}</div>
+            <small class="text-muted">{{ r.project_name or '' }}</small>
+          </td>
+          <td class="text-end">Rp {{ '{:,.0f}'.format(r.grand_total or 0).replace(',','.') }}</td>
+          <td class="text-center">
+            {% if r.status == 'DRAFT' %}<span class="badge bg-secondary">Draft</span>
+            {% elif r.status == 'FINAL' %}<span class="badge bg-info text-dark">Final</span>
+            {% elif r.status == 'USED' %}<span class="badge bg-success">Terpakai</span>
+            {% elif r.status == 'CANCELLED' %}<span class="badge bg-danger">Batal</span>
+            {% else %}<span class="badge bg-light text-dark">{{ r.status }}</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('rab_detail', id=r.id) }}" class="btn btn-sm btn-outline-primary" title="Detail">
+              <i class="bi bi-eye"></i>
+            </a>
+            {% if r.status != 'USED' %}
+            <a href="{{ url_for('rab_edit', id=r.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+              <i class="bi bi-pencil"></i>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('rab_export_xlsx', id=r.id) }}" class="btn btn-sm btn-outline-success" title="Export .xlsx">
+              <i class="bi bi-file-earmark-excel"></i>
+            </a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada RAB. <a href="{{ url_for('rab_baru') }}">Buat RAB pertama</a>.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

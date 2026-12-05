@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}Buat Invoice{% endblock %}
+{% block page_title %}Buat Faktur / Invoice Baru{% endblock %}
+
+{% block content %}
+<form method="POST" id="formFaktur">
+<div class="row g-4">
+  <!-- Left Column -->
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4"><i class="bi bi-person me-2"></i>Informasi Klien & Proyek</div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label">Klien <span class="text-danger">*</span></label>
+            <select name="client_id" id="selectKlien" class="form-select" required onchange="loadProyek(this.value)">
+              <option value="">-- Pilih Klien --</option>
+              {% for k in klien %}
+              <option value="{{ k.id }}">{{ k.name }} ({{ k.type }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Proyek (Opsional)</label>
+            <select name="project_id" id="selectProyek" class="form-select">
+              <option value="">-- Pilih Proyek --</option>
+              {% for p in proyek %}
+              <option value="{{ p.id }}" data-client="{{ p.client_id }}">{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Tanggal Invoice <span class="text-danger">*</span></label>
+            <input type="date" name="date" class="form-control" value="{{ today }}" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Jatuh Tempo <span class="text-danger">*</span></label>
+            <input type="date" name="due_date" class="form-control" value="{{ due }}" required>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4 d-flex justify-content-between">
+        <span><i class="bi bi-list-ul me-2"></i>Item Jasa / Layanan</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="tambahItem()">
+          <i class="bi bi-plus me-1"></i>Tambah Item
+        </button>
+      </div>
+      <div class="card-body p-4">
+        <table class="table table-bordered" id="tableItems">
+          <thead>
+            <tr>
+              <th style="width:35%">Uraian Jasa</th>
+              <th style="width:10%">Qty</th>
+              <th style="width:10%">Sat.</th>
+              <th style="width:20%">Harga Satuan (Rp)</th>
+              <th style="width:18%">Jumlah (Rp)</th>
+              <th style="width:7%"></th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody">
+            <tr class="item-row">
+              <td><input type="text" name="item_desc[]" class="form-control form-control-sm" placeholder="Contoh: Jasa Survei Geolistrik VES" required></td>
+              <td><input type="number" name="item_qty[]" class="form-control form-control-sm qty" value="1" min="0.01" step="0.01" required onchange="hitungRow(this)"></td>
+              <td>
+                <select name="item_unit[]" class="form-select form-select-sm">
+                  <option>LS</option><option>Titik</option><option>Hari</option>
+                  <option>Km</option><option>Ha</option><option>Unit</option><option>Laporan</option>
+                </select>
+              </td>
+              <td><input type="number" name="item_price[]" class="form-control form-control-sm price" value="" min="0" step="1" placeholder="0" onchange="hitungRow(this)"></td>
+              <td><input type="number" name="item_amount[]" class="form-control form-control-sm amount-field text-end" readonly value="0" style="background:#f8faff;"></td>
+              <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusItem(this)"><i class="bi bi-trash"></i></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column - Totals & Settings -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4"><i class="bi bi-calculator me-2"></i>Pajak & Total</div>
+      <div class="card-body p-4">
+        <!-- FIX T-10: PPN rate mengikuti pengaturan (settings.ppn_rate) -->
+        <div class="mb-3">
+          <label class="form-label">PPN</label>
+          <select name="ppn_rate" id="ppnRate" class="form-select" onchange="hitungTotal()">
+            <option value="0">Tidak dikenakan PPN</option>
+            {% set ppn_r = settings.ppn_rate if settings and settings.ppn_rate is not none else 0.11 %}
+            <option value="{{ ppn_r }}" selected>PPN {{ (ppn_r*100)|round(2) }}%</option>
+          </select>
+        </div>
+        <!-- FIX T-07: PPh 23, PPh 4(2), & PPh Final UMKM rate diambil dari settings -->
+        <div class="mb-3">
+          <label class="form-label">PPh (Pemotongan)</label>
+          {% set pph23_r = settings.pph23_rate if settings and settings.pph23_rate is not none else 0.02 %}
+          {% set pph4_r = settings.pph4_rate if settings and settings.pph4_rate is not none else 0.025 %}
+          {% set pph_umkm_r = settings.pph_umkm_rate if settings and settings.pph_umkm_rate is not none else 0.005 %}
+          <select name="pph_type" id="pphType" class="form-select" onchange="hitungTotal()"
+                  data-pph23="{{ pph23_r }}" data-pph4="{{ pph4_r }}" data-pphumkm="{{ pph_umkm_r }}">
+            <option value="NONE">Tidak ada PPh</option>
+            <option value="PPH23">PPh Pasal 23 ({{ (pph23_r*100)|round(2) }}%)</option>
+            <option value="PPH4">PPh Pasal 4 Ayat 2 ({{ (pph4_r*100)|round(2) }}%)</option>
+            <option value="PPHUMKM">PPh Final UMKM PP 23/2018 ({{ (pph_umkm_r*100)|round(2) }}%)</option>
+          </select>
+        </div>
+
+        <hr>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Subtotal</span>
+          <span class="amount fw-600" id="dispSubtotal">Rp 0</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2" id="rowPpn">
+          <span class="text-muted">PPN 11%</span>
+          <span class="amount" id="dispPpn">Rp 0</span>
+        </div>
+        <!-- FIX T-06: hapus !important agar JS (style.display='') bisa menampilkan baris saat PPh dipilih -->
+        <div class="d-flex justify-content-between mb-2" id="rowPph" style="display:none;">
+          <span class="text-muted" id="labelPph">PPh (dikurangi)</span>
+          <span class="amount text-danger" id="dispPph">-Rp 0</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between">
+          <span class="fw-700" style="font-size:1rem;">TOTAL</span>
+          <span class="amount-lg text-navy" id="dispTotal">Rp 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <label class="form-label">Catatan Invoice</label>
+          <textarea name="notes" class="form-control" rows="3" placeholder="Catatan khusus untuk klien..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-grid gap-2">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check-circle me-2"></i>Simpan & Terbitkan Invoice
+      </button>
+      <a href="{{ url_for('faktur_list') }}" class="btn btn-outline-secondary">Batal</a>
+    </div>
+  </div>
+</div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const proyek = {{ proyek|tojson }};
+
+// FIX T-09: Bangun <option> via createElement + textContent agar nama proyek
+// yang mengandung karakter HTML (<, >, ", &) tidak dieksekusi sebagai markup.
+function loadProyek(clientId) {
+  const sel = document.getElementById('selectProyek');
+  // Kosongkan
+  while (sel.firstChild) sel.removeChild(sel.firstChild);
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = '-- Pilih Proyek --';
+  sel.appendChild(placeholder);
+  proyek.filter(p => String(p.client_id) === String(clientId)).forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.name;
+    sel.appendChild(opt);
+  });
+}
+
+// Format PUEBI: Rp1.500.000,00 (tanpa spasi, titik=ribuan, koma=desimal)
+const REDENOMINASI = {{ 'true' if redenominasi else 'false' }};
+
+function fmtRp(v) {
+  if (!v || isNaN(v)) v = 0;
+  const tampil = REDENOMINASI ? v / 1000 : v;
+  const neg = tampil < 0;
+  const fmt = Math.abs(tampil).toLocaleString('id-ID', {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  return (neg ? '−' : '') + 'Rp' + fmt;
+}
+
+function hitungRow(el) {
+  const row = el.closest('.item-row');
+  const qty = parseFloat(row.querySelector('.qty').value) || 0;
+  const price = parseFloat(row.querySelector('.price').value) || 0;
+  const amt = qty * price;
+  row.querySelector('.amount-field').value = amt;
+  hitungTotal();
+}
+
+function hitungTotal() {
+  let subtotal = 0;
+  document.querySelectorAll('.amount-field').forEach(f => subtotal += parseFloat(f.value)||0);
+  const ppnRate = parseFloat(document.getElementById('ppnRate').value) || 0;
+  const pphSel = document.getElementById('pphType');
+  const pphType = pphSel.value;
+  // FIX T-07: pphRates diambil dari data-attribute (yang di-render dari settings),
+  // bukan hardcoded. Konsisten dengan rate yang dipakai di backend.
+  const pphRates = {
+    'NONE': 0,
+    'PPH23': parseFloat(pphSel.dataset.pph23) || 0,
+    'PPH4':  parseFloat(pphSel.dataset.pph4)  || 0,
+    'PPHUMKM': parseFloat(pphSel.dataset.pphumkm) || 0
+  };
+  const pphRate = pphRates[pphType] || 0;
+  const ppn = subtotal * ppnRate;
+  const pph = subtotal * pphRate;
+  const total = subtotal + ppn - pph;
+
+  document.getElementById('dispSubtotal').textContent = fmtRp(subtotal);
+  // Label PPN dinamis sesuai rate
+  const lblPpn = document.querySelector('#rowPpn .text-muted');
+  if (lblPpn) lblPpn.textContent = 'PPN ' + (ppnRate*100).toFixed(2).replace(/\.?0+$/,'') + '%';
+  document.getElementById('dispPpn').textContent = fmtRp(ppn);
+  document.getElementById('dispPph').textContent = '-' + fmtRp(pph);
+  document.getElementById('dispTotal').textContent = fmtRp(total);
+  document.getElementById('rowPpn').style.display = ppnRate > 0 ? '' : 'none';
+  document.getElementById('rowPph').style.display = pphRate > 0 ? '' : 'none';
+}
+
+function tambahItem() {
+  const body = document.getElementById('itemsBody');
+  const row = document.createElement('tr');
+  row.className = 'item-row';
+  row.innerHTML = `
+    <td><input type="text" name="item_desc[]" class="form-control form-control-sm" placeholder="Uraian jasa..."></td>
+    <td><input type="number" name="item_qty[]" class="form-control form-control-sm qty" value="1" min="0.01" step="0.01" onchange="hitungRow(this)"></td>
+    <td><select name="item_unit[]" class="form-select form-select-sm">
+      <option>LS</option><option>Titik</option><option>Hari</option><option>Km</option><option>Ha</option><option>Unit</option><option>Laporan</option>
+    </select></td>
+    <td><input type="number" name="item_price[]" class="form-control form-control-sm price" placeholder="0" min="0" step="1" onchange="hitungRow(this)"></td>
+    <td><input type="number" name="item_amount[]" class="form-control form-control-sm amount-field text-end" readonly value="0" style="background:#f8faff;"></td>
+    <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="hapusItem(this)"><i class="bi bi-trash"></i></button></td>
+  `;
+  body.appendChild(row);
+}
+
+function hapusItem(btn) {
+  const rows = document.querySelectorAll('.item-row');
+  if (rows.length > 1) { btn.closest('.item-row').remove(); hitungTotal(); }
+  else alert('Minimal 1 item harus ada!');
+}
+</script>
+{% endblock %}

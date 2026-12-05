@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Manajemen Pengguna{% endblock %}
+{% block page_title %}Manajemen Pengguna{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h4><i class="bi bi-shield-lock me-2"></i>Pengguna Sistem</h4>
+    <p>Kelola akun pengguna dan hak akses aplikasi akuntansi</p>
+  </div>
+  <a href="{{ url_for('pengguna_tambah') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>Tambah Pengguna
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead style="background:#f8faff;">
+        <tr>
+          <th class="px-4 py-3">Pengguna</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Login Terakhir</th>
+          <th>Dibuat</th>
+          <th class="text-end px-4">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="px-4">
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                   style="width:36px;height:36px;background:#1a3a5c;color:#fff;font-size:0.75rem;font-weight:700;">
+                {{ u['full_name'][:2].upper() }}
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:0.875rem;">{{ u['full_name'] }}</div>
+                {% if u['id'] == current_user['id'] %}
+                <small class="text-muted">(Anda)</small>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+          <td><code style="font-size:0.82rem;background:#f3f4f6;padding:2px 8px;border-radius:4px;">{{ u['username'] }}</code></td>
+          <td>
+            {% if u['role'] == 'ADMIN' %}
+            <span class="badge" style="background:#dbeafe;color:#1d4ed8;font-size:0.75rem;">
+              <i class="bi bi-shield-check me-1"></i>Admin
+            </span>
+            {% else %}
+            <span class="badge" style="background:#f3f4f6;color:#374151;font-size:0.75rem;">
+              <i class="bi bi-person me-1"></i>Finance
+            </span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u['is_active'] %}
+            <span class="badge status-AKTIF badge-status">Aktif</span>
+            {% else %}
+            <span class="badge" style="background:#fee2e2;color:#dc2626;font-size:0.72rem;padding:4px 10px;border-radius:20px;">Nonaktif</span>
+            {% endif %}
+          </td>
+          <td class="text-muted" style="font-size:0.82rem;">
+            {{ u['last_login'] or '—' }}
+          </td>
+          <td class="text-muted" style="font-size:0.82rem;">
+            {{ u['created_at'][:10] if u['created_at'] else '—' }}
+          </td>
+          <td class="text-end px-4">
+            <a href="{{ url_for('pengguna_edit', id=u['id']) }}" class="btn btn-sm btn-outline-secondary me-1">
+              <i class="bi bi-pencil"></i>
+            </a>
+            {% if u['id'] != current_user['id'] %}
+            <form method="POST" action="{{ url_for('pengguna_hapus', id=u['id']) }}" class="d-inline"
+                  onsubmit="return confirm('Hapus pengguna ' + {{ u['full_name']|tojson }} + '? Tindakan ini tidak bisa dibatalkan.')">
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card mt-3 p-3" style="background:#fffbeb;border:1px solid #fde68a;">
+  <div style="font-size:0.82rem;color:#92400e;">
+    <i class="bi bi-info-circle me-1"></i>
+    <strong>Role Sistem:</strong>
+    <strong>Admin</strong> — akses penuh termasuk manajemen pengguna dan pengaturan.
+    <strong>Finance</strong> — akses transaksi dan laporan keuangan (tidak bisa kelola pengguna).
+  </div>
+</div>
+{% endblock %}

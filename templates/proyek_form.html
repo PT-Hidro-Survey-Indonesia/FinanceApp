@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{% if proyek %}Edit Proyek{% else %}Tambah Proyek{% endif %}{% endblock %}
+{% block page_title %}{% if proyek %}Edit Proyek{% else %}Tambah Proyek Baru{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+<div class="card">
+  <div class="card-header py-3 px-4"><i class="bi bi-briefcase me-2"></i>{% if proyek %}Edit{% else %}Data{% endif %} Proyek</div>
+  <div class="card-body p-4">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Nama Proyek <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" value="{{ proyek.name if proyek else '' }}" required placeholder="Nama proyek...">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Klien <span class="text-danger">*</span></label>
+          <select name="client_id" class="form-select" required>
+            <option value="">-- Pilih Klien --</option>
+            {% for k in klien %}
+            <option value="{{ k.id }}" {% if proyek and proyek.client_id==k.id %}selected{% endif %}>{{ k.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Jenis Layanan</label>
+          <select name="service_type" class="form-select">
+            <option value="">-- Pilih Layanan --</option>
+            {% for svc in ['Deteksi Air Tanah & Rekomendasi Bor','Survei Hidrogeologi','Geolistrik VES & ERT','Uji Kualitas Air','Pemodelan Air Tanah','GIS & Pemetaan','Survey Geodesi','Pendampingan Pengeboran','Multi-Layanan'] %}
+            <option {% if proyek and proyek.service_type==svc %}selected{% endif %}>{{ svc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Tanggal Mulai</label>
+          <input type="date" name="start_date" class="form-control" value="{{ proyek.start_date if proyek else '' }}">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Tanggal Selesai</label>
+          <input type="date" name="end_date" class="form-control" value="{{ proyek.end_date if proyek else '' }}">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Lokasi Proyek</label>
+          <input type="text" name="location" class="form-control" value="{{ proyek.location if proyek else '' }}" placeholder="Desa/Kecamatan/Kabupaten">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Nilai Kontrak (Rp)</label>
+          <input type="number" name="contract_value" class="form-control" value="{{ proyek.contract_value if proyek else '' }}" placeholder="0" min="0" step="1">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            <option value="AKTIF" {% if not proyek or proyek.status=='AKTIF' %}selected{% endif %}>Aktif</option>
+            <option value="SELESAI" {% if proyek and proyek.status=='SELESAI' %}selected{% endif %}>Selesai</option>
+            <option value="DITANGGUHKAN" {% if proyek and proyek.status=='DITANGGUHKAN' %}selected{% endif %}>Ditangguhkan</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Deskripsi Proyek</label>
+          <textarea name="description" class="form-control" rows="3" placeholder="Detail pekerjaan, scope, dll...">{{ proyek.description if proyek else '' }}</textarea>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-2"></i>Simpan</button>
+        <a href="{{ url_for('proyek_list') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Sistem Akuntansi Hidrosurvey.id</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --hs-navy: #1a3a5c;
+      --hs-cyan: #4CBDEC;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      background: linear-gradient(135deg, #0d2137 0%, #1a3a5c 50%, #1a5276 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .login-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+      width: 100%;
+      max-width: 420px;
+      padding: 2.5rem 2.5rem 2rem;
+    }
+    .brand-logo {
+      width: 52px; height: 52px;
+      background: var(--hs-navy);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+    }
+    .brand-logo i { color: var(--hs-cyan); font-size: 1.6rem; }
+    .brand-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--hs-navy);
+      text-align: center;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #6c757d;
+      text-align: center;
+      margin-bottom: 1.75rem;
+      line-height: 1.4;
+    }
+    .form-label { font-weight: 600; font-size: 0.85rem; color: #374151; }
+    .form-control {
+      border-radius: 8px;
+      border-color: #d1d5db;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.9rem;
+    }
+    .form-control:focus {
+      border-color: var(--hs-cyan);
+      box-shadow: 0 0 0 3px rgba(76,189,236,0.18);
+    }
+    .input-group-text {
+      background: #f8f9fa;
+      border-color: #d1d5db;
+      border-radius: 8px 0 0 8px;
+      color: #6c757d;
+    }
+    .input-group .form-control { border-radius: 0 8px 8px 0; }
+    .btn-login {
+      background: linear-gradient(135deg, var(--hs-navy), #2d6a9f);
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-login:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-login:active { transform: translateY(0); }
+    .alert-login {
+      border-radius: 8px;
+      font-size: 0.85rem;
+      padding: 0.6rem 1rem;
+    }
+    .footer-note {
+      font-size: 0.72rem;
+      color: #9ca3af;
+      text-align: center;
+      margin-top: 1.25rem;
+    }
+    /* Wave decoration */
+    .wave-bg {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      pointer-events: none; opacity: 0.08;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand-logo">
+      <i class="bi bi-droplet-half"></i>
+    </div>
+    <div class="brand-name">Hidrosurvey.id</div>
+    <div class="brand-sub">Sistem Akuntansi Profesional<br>Konsultan Hidrogeologi Spesialis Air Tanah</div>
+
+    {% if error %}
+    <div class="alert alert-danger alert-login d-flex align-items-center gap-2 mb-3" role="alert">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('login') }}" autocomplete="on">
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <div class="mb-3">
+        <label class="form-label" for="username">Username</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-person"></i></span>
+          <input type="text" class="form-control" id="username" name="username"
+                 placeholder="Masukkan username" required autocomplete="username"
+                 value="{{ request.form.get('username', '') }}">
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" class="form-control" id="password" name="password"
+                 placeholder="Masukkan password" required autocomplete="current-password">
+          <button type="button" class="btn btn-outline-secondary border-start-0"
+                  style="border-radius:0 8px 8px 0;border-color:#d1d5db;"
+                  onclick="togglePwd()" title="Tampilkan password">
+            <i class="bi bi-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary btn-login text-white">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+        </button>
+      </div>
+    </form>
+
+    <div class="footer-note mt-3">
+      Lupa password? Hubungi Administrator sistem.<br>
+      &copy; 2026 Hidrosurvey.id — <em>"Kita bukan sekadar detektor, kita adalah problem solver"</em>
+    </div>
+  </div>
+
+  <svg class="wave-bg" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#4CBDEC" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L0,120Z"/>
+  </svg>
+
+  <script>
+    function togglePwd() {
+      const inp = document.getElementById('password');
+      const icon = document.getElementById('eyeIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+      } else {
+        inp.type = 'password';
+        icon.className = 'bi bi-eye';
+      }
+    }
+  </script>
+</body>
+</html>

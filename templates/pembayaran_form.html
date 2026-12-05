@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Catat Penerimaan{% endblock %}
+{% block page_title %}Catat Penerimaan Pembayaran{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="card">
+  <div class="card-header py-3 px-4"><i class="bi bi-cash-stack me-2"></i>Form Penerimaan Kas</div>
+  <div class="card-body p-4">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Invoice / Faktur <span class="text-danger">*</span></label>
+          <select name="invoice_id" id="selInvoice" class="form-select" required onchange="loadSisa(this.value)">
+            <option value="">-- Pilih Invoice --</option>
+            {% for inv in unpaid %}
+            <option value="{{ inv.id }}" {% if inv_id and inv.id|string == inv_id %}selected{% endif %}>
+              {{ inv.invoice_number }} â€” {{ inv.client_name }} (Sisa: {{ rupiah(inv.total - inv.amount_paid) }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        {% if inv_selected %}
+        <div class="col-12">
+          <div class="alert alert-info py-2 px-3" style="font-size:0.85rem;">
+            <div><strong>{{ inv_selected.invoice_number }}</strong> â€” {{ inv_selected.client_name }}</div>
+            <div>Total Tagihan Neto: {{ rupiah(inv_selected.total) }}{% if inv_selected.pph_amount and inv_selected.pph_amount > 0 %} | PPh dipotong klien: {{ rupiah(inv_selected.pph_amount) }}{% endif %} | Dibayar: {{ rupiah(inv_selected.amount_paid) }} |
+            <strong>Sisa: {{ rupiah(inv_selected.total - inv_selected.amount_paid) }}</strong></div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="col-sm-6">
+          <label class="form-label">Tanggal Penerimaan <span class="text-danger">*</span></label>
+          <input type="date" name="date" class="form-control" value="{{ today }}" required>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Jumlah Diterima (Rp) <span class="text-danger">*</span></label>
+          <input type="number" name="amount" id="inputAmount" class="form-control" min="1" step="1"
+                 value="{{ (inv_selected.total - inv_selected.amount_paid)|int if inv_selected else '' }}"
+                 placeholder="0" required>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Metode Pembayaran</label>
+          <select name="payment_method" class="form-select">
+            <option value="TRANSFER">Transfer Bank</option>
+            <option value="CASH">Tunai (Cash)</option>
+            <option value="QRIS">QRIS / e-Wallet</option>
+            <option value="CEK">Cek / Giro</option>
+          </select>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Rekening Bank</label>
+          <input type="text" name="bank_account" class="form-control" placeholder="BCA / BRI / Mandiri...">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">No. Referensi / TF</label>
+          <input type="text" name="reference" class="form-control" placeholder="No. referensi transfer...">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Catatan</label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="Catatan opsional..."></textarea>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-2"></i>Simpan Penerimaan</button>
+        <a href="{{ url_for('pembayaran_list') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function loadSisa(invId) {
+  if (!invId) return;
+  const r = await fetch(`/api/invoice/${invId}/sisa`);
+  const d = await r.json();
+  document.getElementById('inputAmount').value = Math.round(d.sisa);
+}
+</script>
+{% endblock %}

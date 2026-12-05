@@ -1,0 +1,41 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "*": "ask",
+    "bash": {
+      "*": "ask",
+      "git *": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "grep *": "allow",
+      "Select-String*": "allow",
+      "Get-ChildItem*": "allow",
+      "Test-Path*": "allow",
+      "python *": "ask",
+      "python -c *": "ask",
+      "Remove-Item*": "deny",
+      "del *": "deny",
+      "rm *": "deny",
+      "Get-Process*": "allow"
+    },
+    "edit": {
+      "*": "ask",
+      "*.md": "allow",
+      "*.txt": "allow",
+      "*.json": "ask",
+      "*.py": "ask",
+      "*.html": "ask",
+      "*.db": "deny"
+    },
+    "read": {
+      "*": "allow",
+      "*.db": "deny",
+      "*.db-journal": "deny",
+      "*.db-wal": "deny",
+      "*.db-shm": "deny"
+    },
+    "external_directory": "ask",
+    "doom_loop": "deny"
+  }
+}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Klien{% endblock %}
+{% block page_title %}Data Klien{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <form class="d-flex gap-2" method="GET">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cari nama/kode/telp..." class="form-control form-control-sm" style="width:220px;">
+    <select name="tipe" class="form-select form-select-sm" style="width:160px;" onchange="this.form.submit()">
+      <option value="">Semua Tipe</option>
+      <option value="INDIVIDU" {% if tipe=='INDIVIDU' %}selected{% endif %}>Individu</option>
+      <option value="PERTANIAN" {% if tipe=='PERTANIAN' %}selected{% endif %}>Pertanian</option>
+      <option value="YAYASAN" {% if tipe=='YAYASAN' %}selected{% endif %}>Yayasan/Sosial</option>
+      <option value="PEMERINTAH" {% if tipe=='PEMERINTAH' %}selected{% endif %}>Pemerintah</option>
+      <option value="INDUSTRI" {% if tipe=='INDUSTRI' %}selected{% endif %}>Industri</option>
+    </select>
+    <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+  </form>
+  <a href="{{ url_for('klien_tambah') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Tambah Klien</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th class="px-4">Kode</th>
+          <th>Nama Klien</th>
+          <th>Tipe</th>
+          <th>Kontak</th>
+          <th>No. HP</th>
+          <th class="px-4">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for k in klien %}
+        <tr>
+          <td class="px-4 text-muted" style="font-size:0.8rem;">{{ k.code }}</td>
+          <td>
+            <a href="{{ url_for('klien_detail', id=k.id) }}" class="fw-600 text-navy text-decoration-none">{{ k.name }}</a>
+            {% if k.email %}<div class="text-muted" style="font-size:0.75rem;">{{ k.email }}</div>{% endif %}
+          </td>
+          <td>
+            <span class="badge" style="font-size:0.7rem;background:{% if k.type=='PEMERINTAH' %}#dbeafe;color:#1d4ed8{% elif k.type=='INDUSTRI' %}#f3e8ff;color:#7c3aed{% elif k.type=='YAYASAN' %}#dcfce7;color:#15803d{% elif k.type=='PERTANIAN' %}#fef3c7;color:#d97706{% else %}#f3f4f6;color:#374151{% endif %};">{{ k.type }}</span>
+          </td>
+          <td>{{ k.contact_person or '-' }}</td>
+          <td>{{ k.phone or '-' }}</td>
+          <td class="px-4">
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('klien_detail', id=k.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+              <a href="{{ url_for('klien_edit', id=k.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-5">
+          <i class="bi bi-people" style="font-size:2rem;opacity:0.3;"></i>
+          <p class="mt-2 mb-0">Belum ada data klien</p>
+          <a href="{{ url_for('klien_tambah') }}" class="btn btn-sm btn-primary mt-2">Tambah Klien Pertama</a>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

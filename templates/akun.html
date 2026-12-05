@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Bagan Akun{% endblock %}
+{% block page_title %}Bagan Akun (Chart of Accounts){% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+  <a href="{{ url_for('akun_tambah') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Tambah Akun</a>
+</div>
+
+{% for tipe in ['ASSET','LIABILITY','EQUITY','REVENUE','EXPENSE'] %}
+{% set tipe_names = {'ASSET':'Aset','LIABILITY':'Kewajiban','EQUITY':'Ekuitas','REVENUE':'Pendapatan','EXPENSE':'Beban'} %}
+{% set filtered = akun|selectattr('type','equalto',tipe)|list %}
+{% if filtered %}
+<div class="card mb-3">
+  <div class="card-header py-2 px-4 d-flex align-items-center gap-2"
+       style="background:{% if tipe=='ASSET' %}#dbeafe{% elif tipe=='LIABILITY' %}#fee2e2{% elif tipe=='EQUITY' %}#f3e8ff{% elif tipe=='REVENUE' %}#dcfce7{% else %}#fef3c7{% endif %};">
+    <span class="fw-700" style="color:{% if tipe=='ASSET' %}#1d4ed8{% elif tipe=='LIABILITY' %}#dc2626{% elif tipe=='EQUITY' %}#7c3aed{% elif tipe=='REVENUE' %}#15803d{% else %}#d97706{% endif %};">
+      {{ tipe_names[tipe] }}
+    </span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr><th class="px-4">Kode</th><th>Nama Akun</th><th>Normal</th><th>Tipe</th><th class="px-4">Aksi</th></tr></thead>
+      <tbody>
+        {% for a in filtered %}
+        <tr style="{% if a.is_header %}background:#f8faff;font-weight:600;{% endif %}">
+          <td class="px-4" style="padding-left:{{ (a.level * 8 + 16)|string }}px!important;">
+            <span class="{% if a.is_header %}text-navy{% else %}text-muted{% endif %}">{{ a.code }}</span>
+          </td>
+          <td style="padding-left:{{ ((a.level-1) * 16)|string }}px;">
+            {% if a.is_header %}<i class="bi bi-folder-fill text-primary me-1" style="font-size:0.8rem;"></i>{% else %}<i class="bi bi-dash me-2 text-muted"></i>{% endif %}
+            {{ a.name }}
+          </td>
+          <td><span class="badge {{ 'bg-primary' if a.normal_balance=='DEBIT' else 'bg-success' }}" style="font-size:0.7rem;">{{ a.normal_balance }}</span></td>
+          <td style="font-size:0.8rem;">{{ a.type }}</td>
+          <td class="px-4">
+            <a href="{{ url_for('akun_edit', id=a.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

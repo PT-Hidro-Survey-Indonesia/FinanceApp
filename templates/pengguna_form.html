@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Pengguna' if user else 'Tambah Pengguna' }}{% endblock %}
+{% block page_title %}{{ 'Edit Pengguna' if user else 'Tambah Pengguna' }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-person-plus me-2"></i>
+        {{ 'Edit Data Pengguna' if user else 'Tambah Pengguna Baru' }}
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          {% if not user %}
+          <div class="mb-3">
+            <label class="form-label">Username <span class="text-danger">*</span></label>
+            <input type="text" name="username" class="form-control" required
+                   placeholder="cth: taqiy.finance"
+                   pattern="[a-zA-Z0-9._-]+" title="Hanya huruf, angka, titik, underscore, atau strip">
+            <div class="form-text">Tidak bisa diubah setelah dibuat. Gunakan huruf kecil tanpa spasi.</div>
+          </div>
+          {% else %}
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-control" value="{{ user['username'] }}" disabled>
+          </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+            <input type="text" name="full_name" class="form-control" required
+                   placeholder="cth: Taqiy Mubarok"
+                   value="{{ user['full_name'] if user else '' }}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Role / Jabatan</label>
+            <select name="role" class="form-select">
+              <option value="FINANCE" {% if user and user['role']=='FINANCE' %}selected{% endif %}>
+                Finance — Akses Transaksi & Laporan
+              </option>
+              <option value="ADMIN" {% if user and user['role']=='ADMIN' %}selected{% endif %}>
+                Admin — Akses Penuh + Kelola Pengguna
+              </option>
+            </select>
+          </div>
+
+          {% if not user %}
+          <div class="mb-3">
+            <!-- FIX T-15: password min 8 karakter (OWASP best practice) -->
+            <label class="form-label">Password <span class="text-danger">*</span></label>
+            <input type="password" name="password" class="form-control" required
+                   minlength="8" placeholder="Minimal 8 karakter">
+            <div class="form-text">Minimum 8 karakter. Disarankan kombinasi huruf besar, kecil, angka, dan simbol.</div>
+          </div>
+          {% else %}
+          <hr>
+          <div class="mb-3">
+            <label class="form-label">Password Baru <small class="text-muted">(kosongkan jika tidak ingin ganti)</small></label>
+            <input type="password" name="new_password" class="form-control"
+                   minlength="8" placeholder="Minimal 8 karakter...">
+          </div>
+          <div class="mb-3">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" name="is_active" id="isActive"
+                     {% if user['is_active'] %}checked{% endif %}>
+              <label class="form-check-label" for="isActive">Akun aktif (bisa login)</label>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i>
+              {{ 'Perbarui' if user else 'Tambahkan' }}
+            </button>
+            <a href="{{ url_for('pengguna_list') }}" class="btn btn-outline-secondary">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
