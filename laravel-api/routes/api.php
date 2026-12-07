@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\TransactionAttachmentController;
 use App\Http\Controllers\Api\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,18 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Inti: catatan uang masuk & keluar
     Route::apiResource('transactions', TransactionController::class);
+
+    // Lampiran bukti dokumen per transaksi
+    Route::scopeBindings()->group(function () {
+        Route::get('transactions/{transaction}/attachments', [TransactionAttachmentController::class, 'index'])
+            ->name('transactions.attachments.index');
+        Route::post('transactions/{transaction}/attachments', [TransactionAttachmentController::class, 'store'])
+            ->name('transactions.attachments.store');
+        Route::get('transactions/{transaction}/attachments/{attachment}/download', [TransactionAttachmentController::class, 'download'])
+            ->name('transactions.attachments.download');
+        Route::delete('transactions/{transaction}/attachments/{attachment}', [TransactionAttachmentController::class, 'destroy'])
+            ->name('transactions.attachments.destroy');
+    });
 
     // Laporan
     Route::prefix('reports')->group(function () {

@@ -26,12 +26,14 @@ class TransactionResource extends JsonResource
             'receipt_number' => $this->receipt_number,
             'description'    => $this->description,
             'notes'          => $this->notes,
-            'created_by'     => $this->created_by,
-            'creator'        => $this->whenLoaded('creator', fn () => [
+            'created_by'       => $this->created_by,
+            'creator'          => $this->whenLoaded('creator', fn () => [
                 'id'   => $this->creator?->id,
                 'name' => $this->creator?->name,
             ]),
-            'created_at'     => $this->created_at,
+            'attachments_count' => $this->whenCounted('attachments'),
+            'attachments'      => TransactionAttachmentResource::collection($this->whenLoaded('attachments')),
+            'created_at'       => $this->created_at,
             'updated_at'     => $this->updated_at,
         ];
     }

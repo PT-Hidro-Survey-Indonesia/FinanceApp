@@ -18,7 +18,7 @@ class TransactionController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Transaction::query()->with(['category', 'client', 'project']);
+        $query = Transaction::query()->with(['category', 'client', 'project'])->withCount('attachments');
 
         if ($request->filled('type')) {
             $query->where('type', $request->string('type'));
@@ -67,7 +67,9 @@ class TransactionController extends Controller
 
     public function show(Transaction $transaction): TransactionResource
     {
-        return new TransactionResource($transaction->load(['category', 'client', 'project', 'creator']));
+        return new TransactionResource(
+            $transaction->load(['category', 'client', 'project', 'creator', 'attachments'])
+        );
     }
 
     public function update(TransactionRequest $request, Transaction $transaction): TransactionResource
@@ -80,6 +82,9 @@ class TransactionController extends Controller
 
     public function destroy(Transaction $transaction): JsonResponse
     {
+        // Hapus lampiran lewat model agar file fisik ikut terhapus
+        // (cascade DB hanya menghapus baris, bukan file).
+        $transaction->attachments->each->delete();
         $transaction->delete();
 
         return response()->json(['message' => 'Transaksi berhasil dihapus.']);

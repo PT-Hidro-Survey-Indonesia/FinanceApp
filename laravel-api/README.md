@@ -77,6 +77,28 @@ Contoh body POST:
 > Validasi: kategori `type` harus sama dengan transaksi `type`
 > (transaksi IN wajib kategori IN, dst).
 
+### Lampiran Bukti Dokumen (per transaksi)
+File (JPG/PNG/WEBP/PDF, maks 5 MB) disimpan di disk privat `storage/app/private`;
+tabel `transaction_attachments` hanya menyimpan metadata. Download lewat token.
+
+| Method | Endpoint | Keterangan |
+|--------|----------|-----------|
+| GET | `/api/transactions/{id}/attachments` | Daftar bukti transaksi |
+| POST | `/api/transactions/{id}/attachments` | Upload (multipart, field `file`) |
+| GET | `/api/transactions/{id}/attachments/{aid}/download` | Unduh file |
+| DELETE | `/api/transactions/{id}/attachments/{aid}` | Hapus (file fisik ikut terhapus) |
+
+> Menghapus transaksi otomatis menghapus semua lampiran beserta file fisiknya.
+> Detail transaksi (`GET /api/transactions/{id}`) menyertakan daftar `attachments`,
+> dan daftar transaksi menyertakan `attachments_count`.
+
+Contoh upload:
+```bash
+curl -X POST http://127.0.0.1:8000/api/transactions/1/attachments \
+  -H "Authorization: Bearer <token>" -H "Accept: application/json" \
+  -F "file=@nota.pdf"
+```
+
 ### Master Data
 `GET/POST/GET{id}/PUT/DELETE` untuk:
 - `/api/categories` — filter `type`, `active`, `search`
