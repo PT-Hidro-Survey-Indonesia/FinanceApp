@@ -1,0 +1,98 @@
+# Hidrosurvey.id — Buku Kas REST API (Laravel 12)
+
+Backend REST API untuk pencatatan **Pemasukan** & **Pengeluaran** (buku kas).
+Versi ringkas dari sistem akuntansi finance: fokus ke uang masuk/keluar,
+dengan master **Kategori**, **Klien**, dan **Proyek** sebagai penanda.
+
+> Branch ini (`feat/laravel-backend`) berdampingan dengan sistem Flask milik
+> tim finance di root repo. **Tidak ada kode finance yang dihapus/diubah.**
+> Snapshot asli finance tersimpan di branch `finance/original` & tag `finance-awal`.
+
+## Stack
+- PHP 8.2+ · Laravel 12 · SQLite · Laravel Sanctum (auth token)
+
+## Setup
+
+```bash
+cd laravel-api
+composer install
+cp .env.example .env        # jika .env belum ada
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan serve           # http://127.0.0.1:8000
+```
+
+**Login default (seed):** `admin@hidrosurvey.id` / `hidrosurvey2026`
+
+## Model Data
+
+| Tabel | Fungsi |
+|-------|--------|
+| `users` | Akun login (role ADMIN/FINANCE) |
+| `categories` | Kategori Pemasukan (`type=IN`) / Pengeluaran (`type=OUT`) |
+| `clients` | Master klien |
+| `projects` | Master proyek (opsional punya `client_id`) |
+| `transactions` | **INTI**: catatan uang masuk/keluar (`type` IN/OUT) |
+
+Saldo = `SUM(amount WHERE type=IN) − SUM(amount WHERE type=OUT)`.
+
+## Autentikasi
+
+Semua endpoint (kecuali `/login`) butuh header:
+```
+Authorization: Bearer <token>
+Accept: application/json
+```
+
+| Method | Endpoint | Keterangan |
+|--------|----------|-----------|
+| POST | `/api/login` | `{email, password}` → token |
+| GET | `/api/me` | Data user aktif |
+| POST | `/api/logout` | Hapus token aktif |
+
+## Endpoint Utama
+
+### Transaksi (Pemasukan & Pengeluaran)
+| Method | Endpoint | Keterangan |
+|--------|----------|-----------|
+| GET | `/api/transactions` | Filter: `type`, `category_id`, `client_id`, `project_id`, `date_from`, `date_to`, `search`, `per_page` |
+| POST | `/api/transactions` | Catat transaksi (nomor IN-/OUT- otomatis) |
+| GET | `/api/transactions/{id}` | Detail |
+| PUT/PATCH | `/api/transactions/{id}` | Ubah |
+| DELETE | `/api/transactions/{id}` | Hapus |
+
+Contoh body POST:
+```json
+{
+  "type": "IN",
+  "date": "2026-12-01",
+  "amount": 30000000,
+  "category_id": 1,
+  "client_id": 1,
+  "project_id": 1,
+  "payment_method": "TRANSFER",
+  "description": "DP proyek survei"
+}
+```
+> Validasi: kategori `type` harus sama dengan transaksi `type`
+> (transaksi IN wajib kategori IN, dst).
+
+### Master Data
+`GET/POST/GET{id}/PUT/DELETE` untuk:
+- `/api/categories` — filter `type`, `active`, `search`
+- `/api/clients` — filter `search`, `type`, `active` (kode otomatis `CLT-0001`)
+- `/api/projects` — filter `search`, `status`, `client_id` (kode otomatis `PRJ-2026-0001`)
+
+### Laporan
+| Endpoint | Keterangan |
+|----------|-----------|
+| `GET /api/reports/summary` | Total masuk, keluar, selisih, saldo berjalan |
+| `GET /api/reports/by-category` | Rekap per kategori (laba rugi sederhana) |
+| `GET /api/reports/by-project` | Rekap masuk/keluar per proyek |
+| `GET /api/reports/monthly?year=2026` | Arus kas 12 bulan |
+
+Semua laporan menerima `date_from` & `date_to` (opsional).
+
+## Yang SENGAJA tidak diimplementasikan (ada di sistem finance lama)
+Jurnal double-entry, Chart of Accounts, Buku Besar, Neraca, Faktur ber-PPN/PPh,
+RAB, fitur AI. Semua masih utuh di branch `finance/original` bila nanti diperlukan.
