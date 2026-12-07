@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transaksi — Hidrosurvey.id</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="transaksi" data-title="Transaksi — Pemasukan & Pengeluaran">
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="seg">
+        <button class="active" data-f="ALL">Semua</button>
+        <button data-f="IN">Pemasukan</button>
+        <button data-f="OUT">Pengeluaran</button>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input id="trx-search" placeholder="Cari nomor, kategori, klien, atau proyek…">
+      </div>
+      <button class="btn primary" id="btn-add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Catat Transaksi
+      </button>
+    </div>
+
+    <div class="card">
+      <table class="data">
+        <thead><tr>
+          <th>Nomor</th><th>Tanggal</th><th>Tipe</th><th>Kategori / Pihak</th>
+          <th>Metode</th><th style="text-align:center">Bukti</th><th style="text-align:right">Jumlah</th>
+        </tr></thead>
+        <tbody id="trx-body"></tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <span>Ini prototipe tampilan — data hanya contoh. Kolom <b>Bukti</b> menunjukkan jumlah dokumen (nota/kwitansi) yang dilampirkan ke tiap transaksi.</span>
+    </div>
+  </main>
+
+  <!-- Modal Catat Transaksi -->
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Catat Transaksi</h3>
+        <button class="iconbtn" id="modal-close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="field"><label>Tipe</label>
+          <select id="f-tipe"><option value="IN">Pemasukan</option><option value="OUT">Pengeluaran</option></select></div>
+        <div class="field"><label>Tanggal</label><input type="date" value="2026-12-06"></div>
+        <div class="field"><label>Kategori</label>
+          <select id="f-kategori">
+            <option>Jasa Survei Hidrogeologi</option>
+            <option>Jasa Deteksi Air Tanah</option>
+            <option>Jasa Geolistrik VES & ERT</option>
+            <option>Biaya Sewa Peralatan</option>
+            <option>Biaya Tenaga Ahli & Surveyor</option>
+          </select></div>
+        <div class="field"><label>Metode Bayar</label>
+          <select id="f-metode"><option>TRANSFER</option><option>TUNAI</option><option>QRIS</option></select></div>
+        <div class="field full"><label>Nominal (Rp)</label><input id="f-jumlah" type="number" placeholder="0"></div>
+        <div class="field full"><label>Keterangan / Pihak</label><input id="f-desk" placeholder="mis. DP proyek dari PT Air Jernih"></div>
+        <div class="field full"><label>Bukti Dokumen</label>
+          <div class="dropzone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
+            <div>Seret file ke sini atau klik untuk unggah — JPG, PNG, PDF (maks 5&nbsp;MB)</div>
+          </div></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="modal-cancel">Batal</button>
+        <button class="btn primary" id="modal-save">Simpan Transaksi</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

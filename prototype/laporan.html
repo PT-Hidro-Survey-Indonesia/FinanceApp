@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan — Hidrosurvey.id</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="laporan" data-title="Laporan Keuangan">
+
+  <main class="main">
+    <div id="rep-sum" class="kpis"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Arus Kas Bulanan</h2>
+        <div class="filters"><select class="mini"><option>2026</option></select></div>
+      </div>
+      <div id="chart-fallback" class="fallback" hidden>Grafik butuh koneksi internet (Chart.js via CDN). Nyalakan internet lalu muat ulang.</div>
+      <div class="chart-wrap tall"><canvas id="chartLaporan"></canvas></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>Pendapatan per Kategori Layanan</h2></div>
+        <table class="data">
+          <thead><tr><th>Layanan</th><th style="text-align:right">Total</th><th style="text-align:right">Porsi</th></tr></thead>
+          <tbody id="rep-cat"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Laporan yang Tersedia</h2></div>
+        <table class="data">
+          <thead><tr><th>Laporan</th><th>Keterangan</th></tr></thead>
+          <tbody>
+            <tr><td><b>Ringkasan Periode</b></td><td class="muted">Masuk, keluar, selisih, saldo</td></tr>
+            <tr><td><b>Per Kategori</b></td><td class="muted">Laba rugi sederhana</td></tr>
+            <tr><td><b>Per Proyek</b></td><td class="muted">Masuk/keluar tiap proyek</td></tr>
+            <tr><td><b>Arus Kas Bulanan</b></td><td class="muted">Tren 12 bulan</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>
