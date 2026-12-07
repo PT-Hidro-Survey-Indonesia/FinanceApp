@@ -24,6 +24,12 @@ php artisan serve           # http://127.0.0.1:8000
 
 **Login default (seed):** `admin@hidrosurvey.id` / `hidrosurvey2026`
 
+## Postman
+
+Import `Hidrosurvey-BukuKas-API.postman_collection.json` ke Postman.
+Jalankan **Auth → Login** dulu — token otomatis tersimpan ke variabel `{{token}}`
+dan dipakai semua request lain. Atur `{{base_url}}` bila server tidak di port 8000.
+
 ## Model Data
 
 | Tabel | Fungsi |

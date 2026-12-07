@@ -1,0 +1,561 @@
+{
+  "info": {
+    "name": "Hidrosurvey.id - Buku Kas API",
+    "description": "REST API Buku Kas (Laravel 12): Pemasukan & Pengeluaran + Kategori, Klien, Proyek, Laporan, dan Lampiran Bukti Dokumen.\n\nCara pakai:\n1. Jalankan `php artisan serve` (default http://127.0.0.1:8000).\n2. Buka folder Auth > Login, klik Send. Token otomatis tersimpan ke variabel {{token}}.\n3. Semua request lain memakai token itu secara otomatis (Bearer).\n\nLogin default: admin@hidrosurvey.id / hidrosurvey2026",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "transaction_id", "value": "1", "type": "string" },
+    { "key": "attachment_id", "value": "1", "type": "string" },
+    { "key": "category_id", "value": "1", "type": "string" },
+    { "key": "client_id", "value": "1", "type": "string" },
+    { "key": "project_id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const token = pm.response.json().data.token;",
+                  "    pm.collectionVariables.set('token', token);",
+                  "    console.log('Token tersimpan:', token);",
+                  "    pm.test('Dapat token', () => pm.expect(token).to.be.a('string'));",
+                  "} else {",
+                  "    pm.test('Login gagal', () => pm.expect(pm.response.code).to.eql(200));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hidrosurvey.id\",\n  \"password\": \"hidrosurvey2026\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
+          }
+        },
+        {
+          "name": "Me (user aktif)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/me", "host": ["{{base_url}}"], "path": ["me"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/logout", "host": ["{{base_url}}"], "path": ["logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transaksi (Pemasukan & Pengeluaran)",
+      "item": [
+        {
+          "name": "List transaksi",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/transactions?type=&category_id=&client_id=&project_id=&date_from=&date_to=&search=&per_page=25",
+              "host": ["{{base_url}}"],
+              "path": ["transactions"],
+              "query": [
+                { "key": "type", "value": "", "description": "IN | OUT", "disabled": true },
+                { "key": "category_id", "value": "", "disabled": true },
+                { "key": "client_id", "value": "", "disabled": true },
+                { "key": "project_id", "value": "", "disabled": true },
+                { "key": "date_from", "value": "", "description": "YYYY-MM-DD", "disabled": true },
+                { "key": "date_to", "value": "", "description": "YYYY-MM-DD", "disabled": true },
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "per_page", "value": "25", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Catat Pemasukan (IN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('transaction_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"IN\",\n  \"date\": \"2026-12-01\",\n  \"amount\": 30000000,\n  \"category_id\": {{category_id}},\n  \"client_id\": {{client_id}},\n  \"project_id\": {{project_id}},\n  \"payment_method\": \"TRANSFER\",\n  \"receipt_number\": \"TRF-001\",\n  \"description\": \"DP proyek survei\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/transactions", "host": ["{{base_url}}"], "path": ["transactions"] }
+          }
+        },
+        {
+          "name": "Catat Pengeluaran (OUT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"OUT\",\n  \"date\": \"2026-12-03\",\n  \"amount\": 5000000,\n  \"category_id\": 10,\n  \"project_id\": {{project_id}},\n  \"payment_method\": \"TUNAI\",\n  \"description\": \"Sewa alat geolistrik\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/transactions", "host": ["{{base_url}}"], "path": ["transactions"] }
+          }
+        },
+        {
+          "name": "Detail transaksi",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transaction_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transaction_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Ubah transaksi",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"IN\",\n  \"date\": \"2026-12-01\",\n  \"amount\": 35000000,\n  \"category_id\": {{category_id}},\n  \"description\": \"DP proyek survei (revisi)\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transaction_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transaction_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Hapus transaksi",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transaction_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transaction_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lampiran Bukti Dokumen",
+      "item": [
+        {
+          "name": "List lampiran",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transaction_id}}/attachments",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transaction_id}}", "attachments"]
+            }
+          }
+        },
+        {
+          "name": "Upload bukti (file)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('attachment_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [], "description": "Pilih file JPG/PNG/WEBP/PDF (maks 5 MB)" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transaction_id}}/attachments",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transaction_id}}", "attachments"]
+            }
+          }
+        },
+        {
+          "name": "Download bukti",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transaction_id}}/attachments/{{attachment_id}}/download",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transaction_id}}", "attachments", "{{attachment_id}}", "download"]
+            }
+          }
+        },
+        {
+          "name": "Hapus bukti",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transaction_id}}/attachments/{{attachment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transaction_id}}", "attachments", "{{attachment_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Laporan",
+      "item": [
+        {
+          "name": "Ringkasan (summary)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/reports/summary?date_from=2026-12-01&date_to=2026-12-31",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "summary"],
+              "query": [
+                { "key": "date_from", "value": "2026-12-01" },
+                { "key": "date_to", "value": "2026-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Per kategori (laba rugi sederhana)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/reports/by-category?date_from=2026-12-01&date_to=2026-12-31&type=",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "by-category"],
+              "query": [
+                { "key": "date_from", "value": "2026-12-01" },
+                { "key": "date_to", "value": "2026-12-31" },
+                { "key": "type", "value": "", "description": "IN | OUT (opsional)" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Per proyek",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/reports/by-project?date_from=&date_to=",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "by-project"],
+              "query": [
+                { "key": "date_from", "value": "", "disabled": true },
+                { "key": "date_to", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Arus kas bulanan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/reports/monthly?year=2026",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "monthly"],
+              "query": [{ "key": "year", "value": "2026" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kategori",
+      "item": [
+        {
+          "name": "List kategori",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/categories?type=&active=&search=",
+              "host": ["{{base_url}}"],
+              "path": ["categories"],
+              "query": [
+                { "key": "type", "value": "", "description": "IN | OUT", "disabled": true },
+                { "key": "active", "value": "", "description": "1 | 0", "disabled": true },
+                { "key": "search", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buat kategori",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jasa Konsultasi Tambahan\",\n  \"type\": \"IN\",\n  \"description\": \"Kategori contoh\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/categories", "host": ["{{base_url}}"], "path": ["categories"] }
+          }
+        },
+        {
+          "name": "Detail kategori",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/categories/{{category_id}}", "host": ["{{base_url}}"], "path": ["categories", "{{category_id}}"] }
+          }
+        },
+        {
+          "name": "Ubah kategori",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jasa Konsultasi Tambahan\",\n  \"type\": \"IN\",\n  \"is_active\": false\n}"
+            },
+            "url": { "raw": "{{base_url}}/categories/{{category_id}}", "host": ["{{base_url}}"], "path": ["categories", "{{category_id}}"] }
+          }
+        },
+        {
+          "name": "Hapus kategori",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/categories/{{category_id}}", "host": ["{{base_url}}"], "path": ["categories", "{{category_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Klien",
+      "item": [
+        {
+          "name": "List klien",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/clients?search=&type=&active=&per_page=25",
+              "host": ["{{base_url}}"],
+              "path": ["clients"],
+              "query": [
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "type", "value": "", "description": "INDIVIDU | KORPORAT | PEMERINTAH", "disabled": true },
+                { "key": "active", "value": "", "disabled": true },
+                { "key": "per_page", "value": "25", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buat klien",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('client_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PT Air Jernih\",\n  \"type\": \"KORPORAT\",\n  \"contact_person\": \"Budi\",\n  \"phone\": \"0811222333\",\n  \"email\": \"budi@airjernih.co.id\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/clients", "host": ["{{base_url}}"], "path": ["clients"] }
+          }
+        },
+        {
+          "name": "Detail klien",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/clients/{{client_id}}", "host": ["{{base_url}}"], "path": ["clients", "{{client_id}}"] }
+          }
+        },
+        {
+          "name": "Ubah klien",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PT Air Jernih Sejahtera\",\n  \"type\": \"KORPORAT\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/clients/{{client_id}}", "host": ["{{base_url}}"], "path": ["clients", "{{client_id}}"] }
+          }
+        },
+        {
+          "name": "Hapus klien",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/clients/{{client_id}}", "host": ["{{base_url}}"], "path": ["clients", "{{client_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Proyek",
+      "item": [
+        {
+          "name": "List proyek",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/projects?search=&status=&client_id=&per_page=25",
+              "host": ["{{base_url}}"],
+              "path": ["projects"],
+              "query": [
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "status", "value": "", "description": "AKTIF | SELESAI | BATAL", "disabled": true },
+                { "key": "client_id", "value": "", "disabled": true },
+                { "key": "per_page", "value": "25", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buat proyek",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('project_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Survei Sumur Bor Desa A\",\n  \"client_id\": {{client_id}},\n  \"status\": \"AKTIF\",\n  \"contract_value\": 50000000,\n  \"location\": \"Sleman\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/projects", "host": ["{{base_url}}"], "path": ["projects"] }
+          }
+        },
+        {
+          "name": "Detail proyek",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/projects/{{project_id}}", "host": ["{{base_url}}"], "path": ["projects", "{{project_id}}"] }
+          }
+        },
+        {
+          "name": "Ubah proyek",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Survei Sumur Bor Desa A\",\n  \"status\": \"SELESAI\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/projects/{{project_id}}", "host": ["{{base_url}}"], "path": ["projects", "{{project_id}}"] }
+          }
+        },
+        {
+          "name": "Hapus proyek",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/projects/{{project_id}}", "host": ["{{base_url}}"], "path": ["projects", "{{project_id}}"] }
+          }
+        }
+      ]
+    }
+  ]
+}
