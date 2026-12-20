@@ -11,6 +11,7 @@ class CategoryResource extends JsonResource
     {
         return [
             'id'          => $this->id,
+            'code'        => $this->code,
             'name'        => $this->name,
             'type'        => $this->type,
             'type_label'  => $this->type === 'IN' ? 'Pemasukan' : 'Pengeluaran',

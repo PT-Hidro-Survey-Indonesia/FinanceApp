@@ -16,6 +16,7 @@ return new class extends Migration
     {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
+            $table->string('code')->nullable()->unique();   // kode unik jenis kategori, mis. EXP-SEWA-ALAT
             $table->string('name');
             $table->enum('type', ['IN', 'OUT']);
             $table->string('description')->nullable();

@@ -17,6 +17,10 @@ class CategoryRequest extends FormRequest
         $id = $this->route('category')?->id;
 
         return [
+            'code' => [
+                'nullable', 'string', 'max:50',
+                Rule::unique('categories')->ignore($id),
+            ],
             'name' => [
                 'required', 'string', 'max:255',
                 Rule::unique('categories')->where(
@@ -32,6 +36,7 @@ class CategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'code.unique' => 'Kode kategori ini sudah dipakai.',
             'name.unique' => 'Kategori dengan nama & tipe ini sudah ada.',
             'type.in'     => 'Tipe harus IN (Pemasukan) atau OUT (Pengeluaran).',
         ];

@@ -11,6 +11,7 @@ class Category extends Model
     use HasFactory;
 
     protected $fillable = [
+        'code',        // kode unik jenis kategori, mis. EXP-SEWA-ALAT
         'name',
         'type',        // IN | OUT
         'description',

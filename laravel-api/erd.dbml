@@ -54,6 +54,7 @@ Table personal_access_tokens {
 
 Table categories {
   id int [pk, increment]
+  code varchar [null, unique, note: 'kode unik jenis kategori, mis. EXP-SEWA-ALAT']
   name varchar
   type category_type
   description varchar [null]

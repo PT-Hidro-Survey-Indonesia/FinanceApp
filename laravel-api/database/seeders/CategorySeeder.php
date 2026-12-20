@@ -13,41 +13,49 @@ class CategorySeeder extends Seeder
 {
     public function run(): void
     {
+        // Kode unik per jenis kategori (stabil walau nama diubah).
+        // Pemasukan diawali INC-, pengeluaran diawali EXP-.
         $income = [
-            'Jasa Deteksi Air Tanah & Rekomendasi Bor',
-            'Jasa Survei Hidrogeologi',
-            'Jasa Geolistrik VES & ERT',
-            'Jasa Uji Kualitas Air & Hidrogeokimia',
-            'Jasa Pemodelan Air Tanah',
-            'Jasa GIS & Pemetaan',
-            'Jasa Survey Geodesi (Drone/GNSS/TS)',
-            'Jasa Pendampingan Pengeboran',
-            'Pendapatan Lainnya',
+            'INC-DETEKSI'    => 'Jasa Deteksi Air Tanah & Rekomendasi Bor',
+            'INC-HIDROGEO'   => 'Jasa Survei Hidrogeologi',
+            'INC-GEOLISTRIK' => 'Jasa Geolistrik VES & ERT',
+            'INC-UJIAIR'     => 'Jasa Uji Kualitas Air & Hidrogeokimia',
+            'INC-PEMODELAN'  => 'Jasa Pemodelan Air Tanah',
+            'INC-GIS'        => 'Jasa GIS & Pemetaan',
+            'INC-GEODESI'    => 'Jasa Survey Geodesi (Drone/GNSS/TS)',
+            'INC-BOR'        => 'Jasa Pendampingan Pengeboran',
+            'INC-LAIN'       => 'Pendapatan Lainnya',
         ];
 
         $expense = [
-            'Biaya Survei & Observasi Lapangan',
-            'Biaya Sewa Peralatan',
-            'Biaya Transportasi & Akomodasi Lapangan',
-            'Biaya Tenaga Ahli & Surveyor',
-            'Biaya Laboratorium & Analisis',
-            'Biaya Software & Lisensi GIS',
-            'Biaya Bahan & Material Lapangan',
-            'Beban Gaji & Tunjangan Tim',
-            'Beban Sewa Kantor',
-            'Beban Listrik & Air',
-            'Beban Internet & Komunikasi',
-            'Beban ATK & Perlengkapan Kantor',
-            'Beban Pemasaran & Promosi',
-            'Beban Administrasi & Legalitas',
-            'Beban Lainnya',
+            'EXP-SURVEI'      => 'Biaya Survei & Observasi Lapangan',
+            'EXP-SEWA-ALAT'   => 'Biaya Sewa Peralatan',
+            'EXP-TRANSPORT'   => 'Biaya Transportasi & Akomodasi Lapangan',
+            'EXP-TENAGA-AHLI' => 'Biaya Tenaga Ahli & Surveyor',
+            'EXP-LAB'         => 'Biaya Laboratorium & Analisis',
+            'EXP-SOFTWARE'    => 'Biaya Software & Lisensi GIS',
+            'EXP-MATERIAL'    => 'Biaya Bahan & Material Lapangan',
+            'EXP-GAJI'        => 'Beban Gaji & Tunjangan Tim',
+            'EXP-SEWA-KANTOR' => 'Beban Sewa Kantor',
+            'EXP-UTILITAS'    => 'Beban Listrik & Air',
+            'EXP-INTERNET'    => 'Beban Internet & Komunikasi',
+            'EXP-ATK'         => 'Beban ATK & Perlengkapan Kantor',
+            'EXP-PEMASARAN'   => 'Beban Pemasaran & Promosi',
+            'EXP-ADMIN'       => 'Beban Administrasi & Legalitas',
+            'EXP-LAIN'        => 'Beban Lainnya',
         ];
 
-        foreach ($income as $name) {
-            Category::firstOrCreate(['name' => $name, 'type' => 'IN']);
+        foreach ($income as $code => $name) {
+            Category::updateOrCreate(
+                ['name' => $name, 'type' => 'IN'],
+                ['code' => $code]
+            );
         }
-        foreach ($expense as $name) {
-            Category::firstOrCreate(['name' => $name, 'type' => 'OUT']);
+        foreach ($expense as $code => $name) {
+            Category::updateOrCreate(
+                ['name' => $name, 'type' => 'OUT'],
+                ['code' => $code]
+            );
         }
     }
 }
