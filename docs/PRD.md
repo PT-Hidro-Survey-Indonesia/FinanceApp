@@ -158,12 +158,14 @@ Mencatat setiap uang keluar (biaya operasional, sewa alat, honor tenaga ahli, dl
 beserta bukti dokumennya. Alur dan field-nya mirip pemasukan, hanya tipenya berbeda.
 
 **Field form:** sama dengan Pencatatan Pemasukan, dengan daftar **Kategori** bertipe
-pengeluaran (mis. Biaya Sewa Peralatan, Biaya Tenaga Ahli & Surveyor).
+pengeluaran. Tiap kategori punya **kode unik** untuk membedakan jenisnya (mis.
+`EXP-SEWA-ALAT`, `EXP-GAJI`, `EXP-TENAGA-AHLI`) — lihat §10.
 
 **Kriteria penerimaan**
 
 - [ ] Nomor transaksi dibuat otomatis berurutan, format `OUT-2026-0001`.
 - [ ] Kategori yang dipilih harus bertipe pengeluaran.
+- [ ] Jenis pengeluaran jelas dari kode kategori (sewa alat, gaji, jasa, dll).
 - [ ] Bisa melampirkan bukti (nota/kwitansi) dengan aturan file yang sama (JPG/PNG/WEBP/PDF, maks 5 MB).
 - [ ] Pengeluaran langsung mengurangi Saldo Kas di dashboard & laporan.
 - [ ] Sistem mencatat penginput (audit `created_by`).
@@ -257,6 +259,18 @@ Data berpusat pada satu tabel `transactions` (uang masuk/keluar) yang didukung t
 master. Tabel inti: `users`, `categories`, `clients`, `projects`, `transactions`,
 `transaction_attachments`, dan `invoices` (baru). Detail kolom lengkap ada di
 `laravel-api/erd.dbml` (dbdiagram.io).
+
+Tabel `categories` punya kolom **`code`** (unik) sebagai identitas stabil tiap jenis,
+tidak bergantung pada nama. Pemasukan diawali `INC-`, pengeluaran diawali `EXP-`,
+misalnya:
+
+| Kode             | Kategori (pengeluaran) |
+| ---------------- | ---------------------- |
+| `EXP-SEWA-ALAT`  | Biaya Sewa Peralatan |
+| `EXP-GAJI`       | Beban Gaji & Tunjangan Tim |
+| `EXP-TENAGA-AHLI`| Biaya Tenaga Ahli & Surveyor |
+| `EXP-TRANSPORT`  | Biaya Transportasi & Akomodasi Lapangan |
+| `EXP-LAB`        | Biaya Laboratorium & Analisis |
 
 ### Relasi antar tabel
 
