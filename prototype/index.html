@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Hidrosurvey.id</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="dashboard" data-title="Finance Dashboard — Hidrosurvey.id">
+
+  <main class="main">
+    <div id="kpis" class="kpis"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Statistik Alur Keuangan</h2>
+        <div class="filters">
+          <select class="mini"><option>2026</option><option>2025</option></select>
+        </div>
+      </div>
+      <div id="chart-fallback" class="fallback" hidden>Grafik butuh koneksi internet (Chart.js via CDN). Nyalakan internet lalu muat ulang.</div>
+      <div class="chart-wrap tall"><canvas id="chartAlur"></canvas></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>Pendapatan per Layanan</h2>
+          <div class="filters"><select class="mini"><option>Desember 2026</option></select></div>
+        </div>
+        <div class="pie-row">
+          <div class="chart-wrap"><canvas id="chartLayanan"></canvas></div>
+          <div class="legend" id="legendLayanan"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Pemasukan vs Pengeluaran</h2>
+          <div class="filters"><select class="mini"><option>Desember 2026</option></select></div>
+        </div>
+        <div class="pie-row">
+          <div class="chart-wrap"><canvas id="chartMK"></canvas></div>
+          <div class="legend" id="legendMK"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>
