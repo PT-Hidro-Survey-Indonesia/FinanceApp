@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+#[\Dedoc\Scramble\Attributes\Group(name: 'Laporan', description: 'Rekap kas dari data transaksi: ringkasan periode, per kategori, per proyek, dan arus kas bulanan. Semua menerima filter `date_from` & `date_to`.', weight: 7)]
 class ReportController extends Controller
 {
     /**

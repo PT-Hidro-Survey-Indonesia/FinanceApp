@@ -6,15 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TransactionRequest;
 use App\Http\Resources\TransactionResource;
 use App\Models\Transaction;
+use Dedoc\Scramble\Attributes\BodyParameter;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+#[Group(name: 'Transaksi', description: 'Inti buku kas: catatan uang masuk (IN) & keluar (OUT). Nomor dibuat otomatis (`IN-2026-0001` / `OUT-2026-0001`). Kategori harus sesuai tipe transaksi (IN pakai kategori IN, OUT pakai kategori OUT).', weight: 2)]
 class TransactionController extends Controller
 {
     /**
-     * GET /api/transactions
-     * Filter: type=IN|OUT, category_id, client_id, project_id,
-     *         date_from, date_to, search, per_page
+     * Daftar transaksi
+     *
+     * Mendukung filter: `type` (IN|OUT), `category_id`, `client_id`, `project_id`,
+     * `date_from`, `date_to`, `search`, dan `per_page`.
      */
     public function index(Request $request)
     {
@@ -51,6 +55,19 @@ class TransactionController extends Controller
         return TransactionResource::collection($transactions);
     }
 
+    /**
+     * Catat transaksi
+     *
+     * Simpan transaksi baru (pemasukan/pengeluaran). Nomor dibuat otomatis.
+     */
+    #[BodyParameter('type', description: 'IN = pemasukan, OUT = pengeluaran', example: 'IN')]
+    #[BodyParameter('date', description: 'Tanggal transaksi (YYYY-MM-DD)', example: '2026-12-01')]
+    #[BodyParameter('amount', description: 'Nominal dalam Rupiah', example: 30000000)]
+    #[BodyParameter('category_id', description: 'ID kategori (harus sesuai tipe)', example: 1)]
+    #[BodyParameter('payment_method', description: 'TRANSFER | TUNAI | QRIS | LAINNYA', example: 'TRANSFER')]
+    #[BodyParameter('description', description: 'Keterangan transaksi', example: 'DP proyek survei PT Air Jernih')]
+    #[BodyParameter('client_id', description: 'ID klien (opsional)', example: 1)]
+    #[BodyParameter('project_id', description: 'ID proyek (opsional)', example: 1)]
     public function store(TransactionRequest $request): JsonResponse
     {
         $data = $request->validated();

@@ -3,15 +3,24 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Dedoc\Scramble\Attributes\BodyParameter;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use App\Models\User;
 
+#[Group(name: 'Autentikasi', description: 'Mulai dari sini. Kirim email & password akun terdaftar untuk mendapatkan **token**, lalu pakai token itu di header `Authorization: Bearer <token>` pada semua endpoint lain. Akun demo: `admin@hidrosurvey.id` / `hidrosurvey2026`.', weight: 1)]
 class AuthController extends Controller
 {
-    /** Login -> kembalikan Sanctum token. */
+    /**
+     * Login
+     *
+     * Masukkan email & password akun terdaftar untuk mendapatkan token akses.
+     */
+    #[BodyParameter('email', description: 'Email akun terdaftar', example: 'admin@hidrosurvey.id')]
+    #[BodyParameter('password', description: 'Password akun', example: 'hidrosurvey2026')]
     public function login(Request $request): JsonResponse
     {
         $credentials = $request->validate([

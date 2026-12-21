@@ -9,6 +9,7 @@ use App\Models\Project;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+#[\Dedoc\Scramble\Attributes\Group(name: 'Proyek', description: 'Master data proyek (opsional punya klien). Kode dibuat otomatis (`PRJ-2026-0001`).', weight: 6)]
 class ProjectController extends Controller
 {
     /** GET /api/projects?search=...&status=...&client_id=... */

@@ -60,8 +60,48 @@ return [
             saat ini modul **Finance (Buku Kas)**: pencatatan Pemasukan & Pengeluaran,
             bukti dokumen, master Klien/Proyek, dan laporan. Divisi lain menyusul.
 
-            **Autentikasi:** semua endpoint (kecuali `POST /api/login`) butuh header
-            `Authorization: Bearer <token>`. Dapatkan token lewat endpoint Login.
+            ## Mulai dari mana?
+
+            Ikuti urutan ini. Semua contoh di bawah pakai **data dummy** yang sudah
+            ter-seed di database, jadi bisa langsung dicoba.
+
+            **1. Login untuk dapat token.** Semua endpoint (kecuali `POST /api/login`)
+            butuh header `Authorization: Bearer <token>`.
+
+            ```
+            POST /api/login
+            { "email": "admin@hidrosurvey.id", "password": "hidrosurvey2026" }
+            ```
+
+            Respons berisi `token`. Salin, lalu tekan tombol **Authorize / 🔒**
+            di atas dan tempel token-nya — setelah itu semua request otomatis pakai token.
+
+            **2. Lihat master data dulu** supaya tahu `id` yang valid:
+            `GET /api/categories` (kategori pemasukan/pengeluaran),
+            `GET /api/clients` (klien), `GET /api/projects` (proyek).
+
+            **3. Catat transaksi pertama.** Minimal isi `type`, `date`, `amount`,
+            `category_id`, `description`. Contoh pemasukan:
+
+            ```
+            POST /api/transactions
+            {
+              "type": "IN",
+              "date": "2026-12-01",
+              "amount": 30000000,
+              "category_id": 1,
+              "payment_method": "TRANSFER",
+              "description": "DP proyek survei PT Air Jernih",
+              "client_id": 1,
+              "project_id": 1
+            }
+            ```
+
+            Ganti `type` ke `OUT` untuk pengeluaran. Nomor transaksi
+            (mis. `IN-2026-0001`) dibuat otomatis.
+
+            **4. (Opsional) Lampirkan bukti** nota/kwitansi lewat grup *Bukti Dokumen*,
+            lalu lihat rekapnya di grup *Laporan*.
             MD,
     ],
 

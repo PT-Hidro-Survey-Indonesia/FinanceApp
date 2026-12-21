@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Generated OpenAPI export (served live at /docs/api.json)
+/api.json

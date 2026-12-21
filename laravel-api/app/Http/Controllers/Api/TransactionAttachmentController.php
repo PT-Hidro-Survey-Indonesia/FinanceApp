@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+#[\Dedoc\Scramble\Attributes\Group(name: 'Bukti Dokumen', description: 'Lampiran nota/kwitansi per transaksi (JPG/PNG/WEBP/PDF, maks 5 MB). Disimpan di storage privat, diunduh lewat token.', weight: 3)]
 class TransactionAttachmentController extends Controller
 {
     /** GET /api/transactions/{transaction}/attachments */

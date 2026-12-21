@@ -9,6 +9,7 @@ use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+#[\Dedoc\Scramble\Attributes\Group(name: 'Kategori', description: 'Master kategori pemasukan (IN) / pengeluaran (OUT). Tiap kategori punya `code` unik, mis. `EXP-SEWA-ALAT`.', weight: 4)]
 class CategoryController extends Controller
 {
     /** GET /api/categories?type=IN|OUT&active=1&search=... */

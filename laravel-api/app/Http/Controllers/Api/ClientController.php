@@ -9,6 +9,7 @@ use App\Models\Client;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+#[\Dedoc\Scramble\Attributes\Group(name: 'Klien', description: 'Master data klien. Kode dibuat otomatis (`CLT-0001`).', weight: 5)]
 class ClientController extends Controller
 {
     /** GET /api/clients?search=...&type=...&active=1 */
