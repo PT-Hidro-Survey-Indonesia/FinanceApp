@@ -1,0 +1,24 @@
+# PostgreSQL + PostGIS untuk Hidrosurvey API.
+# Jalankan: docker compose up -d
+# Berhenti: docker compose down   (tambah -v untuk hapus data)
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: hidrosurvey-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hidrosurvey
+      POSTGRES_USER: hidrosurvey
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hidrosurvey -d hidrosurvey"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dbdata:

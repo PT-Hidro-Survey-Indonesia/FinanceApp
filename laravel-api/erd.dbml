@@ -1,0 +1,146 @@
+// ─────────────────────────────────────────────────────────────
+// Hidrosurvey.id — Buku Kas REST API (Laravel 12)
+// ERD / skema database. Paste ke https://dbdiagram.io/
+// ─────────────────────────────────────────────────────────────
+
+Enum category_type {
+  IN  [note: 'Pemasukan']
+  OUT [note: 'Pengeluaran']
+}
+
+Enum client_type {
+  INDIVIDU
+  KORPORAT
+  PEMERINTAH
+}
+
+Enum project_status {
+  AKTIF
+  SELESAI
+  BATAL
+}
+
+Enum payment_method {
+  TRANSFER
+  TUNAI
+  QRIS
+  LAINNYA
+}
+
+Table users {
+  id int [pk, increment]
+  name varchar
+  email varchar [unique]
+  email_verified_at timestamp [null]
+  password varchar
+  role varchar [default: 'FINANCE', note: 'ADMIN | FINANCE']
+  remember_token varchar [null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table personal_access_tokens {
+  id int [pk, increment]
+  tokenable_type varchar [note: 'polymorphic -> App\\Models\\User']
+  tokenable_id int [ref: > users.id, note: 'Sanctum token milik user']
+  name varchar
+  token varchar [unique]
+  abilities text [null]
+  last_used_at timestamp [null]
+  expires_at timestamp [null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table categories {
+  id int [pk, increment]
+  code varchar [null, unique, note: 'kode unik jenis kategori, mis. EXP-SEWA-ALAT']
+  name varchar
+  type category_type
+  description varchar [null]
+  is_active boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (name, type) [unique]
+    type
+  }
+}
+
+Table clients {
+  id int [pk, increment]
+  code varchar [unique]
+  name varchar
+  type client_type [default: 'INDIVIDU']
+  contact_person varchar [null]
+  phone varchar [null]
+  email varchar [null]
+  address varchar [null]
+  npwp varchar [null]
+  is_active boolean [default: true]
+  notes text [null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table projects {
+  id int [pk, increment]
+  code varchar [unique]
+  name varchar
+  client_id int [ref: > clients.id, null, note: 'nullOnDelete']
+  status project_status [default: 'AKTIF']
+  start_date date [null]
+  end_date date [null]
+  location varchar [null]
+  contract_value decimal(18,2) [default: 0]
+  description text [null]
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    status
+  }
+}
+
+// ─── INTI: catatan uang masuk & keluar ───────────────────────
+Table transactions {
+  id int [pk, increment]
+  number varchar [unique, note: 'IN-2026-0001 / OUT-2026-0001']
+  type category_type
+  date date
+  amount decimal(18,2)
+  category_id int [ref: > categories.id, note: 'restrictOnDelete']
+  client_id int [ref: > clients.id, null, note: 'nullOnDelete']
+  project_id int [ref: > projects.id, null, note: 'nullOnDelete']
+  payment_method payment_method [default: 'TRANSFER']
+  receipt_number varchar [null, note: 'no. bukti/kwitansi (teks)']
+  description varchar
+  notes text [null]
+  created_by int [ref: > users.id, null, note: 'pembuat']
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (type, date)
+    date
+  }
+}
+
+// ─── Lampiran bukti dokumen (file fisik di storage privat) ────
+Table transaction_attachments {
+  id int [pk, increment]
+  transaction_id int [ref: > transactions.id, note: 'cascadeOnDelete']
+  disk varchar [default: 'local']
+  path varchar [note: 'path file di dalam disk']
+  original_name varchar
+  mime_type varchar [null]
+  size bigint [default: 0, note: 'bytes']
+  uploaded_by int [ref: > users.id, null, note: 'pengunggah']
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    transaction_id
+  }
+}
