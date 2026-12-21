@@ -248,10 +248,12 @@ return [
         //     'disabled' => true,
         // ],
 
-        // Prefill authentication
-        // 'authentication' => [
-        //     'preferredSecurityScheme' => 'bearerAuth',
-        // ],
+        // Prefill authentication: pilih otomatis skema bearer "http" supaya
+        // kolom token langsung muncul. Token diisi sekali, lalu persistAuth
+        // menyimpannya untuk semua endpoint.
+        'authentication' => [
+            'preferredSecurityScheme' => 'http',
+        ],
 
         // Base URL for the API server
         // 'baseServerURL' => 'https://api.example.com',

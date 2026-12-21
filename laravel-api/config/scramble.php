@@ -73,8 +73,11 @@ return [
             { "email": "admin@hidrosurvey.id", "password": "hidrosurvey2026" }
             ```
 
-            Respons berisi `token`. Salin, lalu tekan tombol **Authorize / 🔒**
-            di atas dan tempel token-nya — setelah itu semua request otomatis pakai token.
+            Respons berisi `token`. Salin, buka panel **Authentication** (atau tombol
+            **Authorize / 🔒**), tempel token-nya **satu kali** saja. Setelah itu setiap
+            kali kamu menekan **Test/Send** di endpoint mana pun, token otomatis terpakai —
+            tidak perlu mengisi apa pun lagi. Kolom isian lain (body/parameter) juga sudah
+            berisi **contoh** yang bisa langsung dikirim atau diganti sesukamu.
 
             **2. Lihat master data dulu** supaya tahu `id` yang valid:
             `GET /api/categories` (kategori pemasukan/pengeluaran),
@@ -249,6 +252,20 @@ return [
      * ],
      */
     // Dokumentasikan bearer auth otomatis: route ber-middleware auth butuh token,
-    // route lain (mis. /login) ditandai publik.
-    'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
+    // route lain (mis. /login) ditandai publik. Skema diberi deskripsi berisi
+    // petunjuk cara mendapatkan & memakai token.
+    'security_strategy' => [
+        \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
+        [
+            'scheme' => \Dedoc\Scramble\Support\Generator\SecurityScheme::http('bearer')
+                ->setDescription(
+                    "Langkah memakai token:\n".
+                    "1. Jalankan **POST /login** (email & password sudah terisi contoh) lalu tekan **Send/Test**.\n".
+                    "2. Salin nilai **token** dari respons.\n".
+                    "3. Tempel di kolom **Bearer Token** di bawah ini (tanpa menulis kata `Bearer`).\n\n".
+                    "Cukup isi **sekali**. Token tersimpan di browser dan otomatis dipakai untuk semua endpoint lain, ".
+                    "jadi saat menekan **Test** kamu tidak perlu mengisinya lagi."
+                ),
+        ],
+    ],
 ];
