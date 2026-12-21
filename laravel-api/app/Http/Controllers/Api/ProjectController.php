@@ -7,13 +7,28 @@ use App\Http\Requests\ProjectRequest;
 use App\Http\Resources\ProjectResource;
 use App\Models\Project;
 use Dedoc\Scramble\Attributes\BodyParameter;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 #[\Dedoc\Scramble\Attributes\Group(name: 'Proyek', description: 'Master data proyek (opsional punya klien). Kode dibuat otomatis (`PRJ-2026-0001`).', weight: 6)]
 class ProjectController extends Controller
 {
-    /** GET /api/projects?search=...&status=...&client_id=... */
+    /**
+     * Daftar proyek
+     *
+     * Filter opsional: `search`, `status`, `client_id`, `per_page`.
+     */
+    #[Response(200, description: 'Daftar proyek (paginasi)', examples: [[
+        'data' => [[
+            'id' => 1, 'code' => 'PRJ-2026-0001', 'name' => 'Survei Geolistrik Air Tanah - Kab. Bandung',
+            'client_id' => 1, 'client' => ['id' => 1, 'code' => 'CLT-0001', 'name' => 'PT Air Jernih Nusantara'],
+            'status' => 'AKTIF', 'start_date' => '2026-12-01', 'end_date' => '2027-02-28',
+            'location' => 'Soreang, Kab. Bandung, Jawa Barat', 'contract_value' => 150000000, 'description' => null,
+        ]],
+        'links' => ['first' => 'http://127.0.0.1:8000/api/projects?page=1', 'last' => 'http://127.0.0.1:8000/api/projects?page=1', 'prev' => null, 'next' => null],
+        'meta' => ['current_page' => 1, 'from' => 1, 'last_page' => 1, 'per_page' => 25, 'to' => 1, 'total' => 1],
+    ]])]
     public function index(Request $request)
     {
         $query = Project::query()->with('client');

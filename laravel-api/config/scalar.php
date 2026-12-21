@@ -131,8 +131,9 @@ return [
         // Use 'laravel' for the theme shipped with this package.
         'theme' => 'default',
 
-        // The layout to use for the references (classic = sidebar + contoh inline)
-        'layout' => 'classic',
+        // The layout to use for the references. 'modern' = sidebar navigasi
+        // permanen di kiri (mirip portal referensi), 'classic' = satu kolom.
+        'layout' => 'modern',
 
         // URL to a request proxy for the API client
         'proxyUrl' => 'https://proxy.scalar.com',

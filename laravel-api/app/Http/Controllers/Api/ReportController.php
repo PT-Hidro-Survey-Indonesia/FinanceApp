@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,13 @@ class ReportController extends Controller
      */
     #[QueryParameter('date_from', 'Tanggal awal periode (opsional)', required: false, example: '2026-12-01')]
     #[QueryParameter('date_to', 'Tanggal akhir periode (opsional)', required: false, example: '2026-12-31')]
+    #[Response(200, description: 'Ringkasan kas periode', examples: [[
+        'data' => [
+            'period' => ['from' => '2026-12-01', 'to' => '2026-12-31'],
+            'total_pemasukan' => 30000000, 'total_pengeluaran' => 12500000,
+            'selisih' => 17500000, 'saldo_berjalan' => 17500000, 'jumlah_transaksi' => 5,
+        ],
+    ]])]
     public function summary(Request $request): JsonResponse
     {
         [$from, $to] = $this->range($request);
@@ -55,6 +63,18 @@ class ReportController extends Controller
     #[QueryParameter('type', 'Saring per jenis: IN atau OUT (opsional)', required: false, example: 'OUT')]
     #[QueryParameter('date_from', 'Tanggal awal periode (opsional)', required: false, example: '2026-12-01')]
     #[QueryParameter('date_to', 'Tanggal akhir periode (opsional)', required: false, example: '2026-12-31')]
+    #[Response(200, description: 'Rekap per kategori', examples: [[
+        'data' => [
+            'period' => ['from' => '2026-12-01', 'to' => '2026-12-31'],
+            'pemasukan' => [
+                ['category_id' => 1, 'name' => 'Jasa Survei', 'type' => 'IN', 'type_label' => 'Pemasukan', 'total' => 30000000, 'count' => 1],
+            ],
+            'pengeluaran' => [
+                ['category_id' => 8, 'name' => 'Sewa Alat Survei', 'type' => 'OUT', 'type_label' => 'Pengeluaran', 'total' => 7500000, 'count' => 2],
+                ['category_id' => 10, 'name' => 'Transportasi', 'type' => 'OUT', 'type_label' => 'Pengeluaran', 'total' => 5000000, 'count' => 3],
+            ],
+        ],
+    ]])]
     public function byCategory(Request $request): JsonResponse
     {
         [$from, $to] = $this->range($request);
@@ -126,6 +146,15 @@ class ReportController extends Controller
      * Arus kas per bulan dalam satu tahun.
      */
     #[QueryParameter('year', 'Tahun yang direkap (default: tahun berjalan)', required: false, example: 2026)]
+    #[Response(200, description: 'Arus kas per bulan', examples: [[
+        'data' => [
+            'year' => 2026,
+            'months' => [
+                ['month' => 1, 'pemasukan' => 0, 'pengeluaran' => 0, 'selisih' => 0],
+                ['month' => 12, 'pemasukan' => 30000000, 'pengeluaran' => 12500000, 'selisih' => 17500000],
+            ],
+        ],
+    ]])]
     public function monthly(Request $request): JsonResponse
     {
         $year = $request->integer('year', now()->year);

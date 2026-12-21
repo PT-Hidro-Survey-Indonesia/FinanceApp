@@ -7,13 +7,24 @@ use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Dedoc\Scramble\Attributes\BodyParameter;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 #[\Dedoc\Scramble\Attributes\Group(name: 'Kategori', description: 'Master kategori pemasukan (IN) / pengeluaran (OUT). Tiap kategori punya `code` unik, mis. `EXP-SEWA-ALAT`.', weight: 4)]
 class CategoryController extends Controller
 {
-    /** GET /api/categories?type=IN|OUT&active=1&search=... */
+    /**
+     * Daftar kategori
+     *
+     * Filter opsional: `type` (IN|OUT), `active` (1|0), `search`.
+     */
+    #[Response(200, description: 'Daftar kategori', examples: [[
+        'data' => [
+            ['id' => 1, 'code' => 'INC-JASA-SURVEI', 'name' => 'Jasa Survei', 'type' => 'IN', 'type_label' => 'Pemasukan', 'description' => 'Pendapatan jasa survei', 'is_active' => true],
+            ['id' => 8, 'code' => 'EXP-SEWA-ALAT', 'name' => 'Sewa Alat Survei', 'type' => 'OUT', 'type_label' => 'Pengeluaran', 'description' => 'Sewa GPS, drone, alat ukur', 'is_active' => true],
+        ],
+    ]])]
     public function index(Request $request)
     {
         $query = Category::query();
@@ -42,6 +53,10 @@ class CategoryController extends Controller
     #[BodyParameter('code', 'Kode unik kategori (opsional)', example: 'EXP-SEWA-ALAT')]
     #[BodyParameter('description', 'Keterangan (opsional)', example: 'Sewa GPS geodetik, drone, dan alat ukur')]
     #[BodyParameter('is_active', 'Status aktif (default true)', example: true)]
+    #[Response(201, description: 'Kategori berhasil dibuat', examples: [[
+        'data' => ['id' => 25, 'code' => 'EXP-SEWA-ALAT', 'name' => 'Sewa Alat Survei', 'type' => 'OUT', 'type_label' => 'Pengeluaran', 'description' => 'Sewa GPS geodetik, drone, dan alat ukur', 'is_active' => true],
+        'message' => 'Kategori berhasil dibuat.',
+    ]])]
     public function store(CategoryRequest $request): JsonResponse
     {
         $category = Category::create($request->validated())->refresh();

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Dedoc\Scramble\Attributes\BodyParameter;
 use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -21,6 +22,17 @@ class AuthController extends Controller
      */
     #[BodyParameter('email', description: 'Email akun terdaftar', example: 'admin@hidrosurvey.id')]
     #[BodyParameter('password', description: 'Password akun', example: 'hidrosurvey2026')]
+    #[Response(200, description: 'Login berhasil', examples: [[
+        'message' => 'Login berhasil.',
+        'data' => [
+            'user' => ['id' => 1, 'name' => 'Administrator', 'email' => 'admin@hidrosurvey.id', 'role' => 'ADMIN'],
+            'token' => '1|aBcDeF0123456789GhIjKlMnOpQrStUvWxYz',
+        ],
+    ]])]
+    #[Response(422, description: 'Email atau password salah', examples: [[
+        'message' => 'Email atau password salah.',
+        'errors' => ['email' => ['Email atau password salah.']],
+    ]])]
     public function login(Request $request): JsonResponse
     {
         $credentials = $request->validate([
@@ -47,7 +59,14 @@ class AuthController extends Controller
         ]);
     }
 
-    /** Data user yang sedang login. */
+    /**
+     * Profil user login
+     *
+     * Kembalikan data user yang sedang memakai token ini.
+     */
+    #[Response(200, description: 'Data user', examples: [[
+        'data' => ['id' => 1, 'name' => 'Administrator', 'email' => 'admin@hidrosurvey.id', 'role' => 'ADMIN'],
+    ]])]
     public function me(Request $request): JsonResponse
     {
         $u = $request->user();
@@ -57,7 +76,14 @@ class AuthController extends Controller
         ]);
     }
 
-    /** Logout -> hapus token yang sedang dipakai. */
+    /**
+     * Logout
+     *
+     * Hapus token yang sedang dipakai sehingga tidak bisa dipakai lagi.
+     */
+    #[Response(200, description: 'Logout berhasil', examples: [[
+        'message' => 'Logout berhasil.',
+    ]])]
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();

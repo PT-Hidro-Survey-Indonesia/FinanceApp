@@ -7,13 +7,28 @@ use App\Http\Requests\ClientRequest;
 use App\Http\Resources\ClientResource;
 use App\Models\Client;
 use Dedoc\Scramble\Attributes\BodyParameter;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 #[\Dedoc\Scramble\Attributes\Group(name: 'Klien', description: 'Master data klien. Kode dibuat otomatis (`CLT-0001`).', weight: 5)]
 class ClientController extends Controller
 {
-    /** GET /api/clients?search=...&type=...&active=1 */
+    /**
+     * Daftar klien
+     *
+     * Filter opsional: `search`, `type`, `active` (1|0), `per_page`.
+     */
+    #[Response(200, description: 'Daftar klien (paginasi)', examples: [[
+        'data' => [[
+            'id' => 1, 'code' => 'CLT-0001', 'name' => 'PT Air Jernih Nusantara', 'type' => 'KORPORAT',
+            'contact_person' => 'Budi Santoso', 'phone' => '081234567890', 'email' => 'procurement@airjernih.co.id',
+            'address' => 'Jl. Sudirman No. 10, Jakarta Pusat', 'npwp' => '01.234.567.8-901.000',
+            'is_active' => true, 'notes' => null, 'projects_count' => 2,
+        ]],
+        'links' => ['first' => 'http://127.0.0.1:8000/api/clients?page=1', 'last' => 'http://127.0.0.1:8000/api/clients?page=1', 'prev' => null, 'next' => null],
+        'meta' => ['current_page' => 1, 'from' => 1, 'last_page' => 1, 'per_page' => 25, 'to' => 1, 'total' => 1],
+    ]])]
     public function index(Request $request)
     {
         $query = Client::query()->withCount('projects');
