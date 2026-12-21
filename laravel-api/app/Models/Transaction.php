@@ -75,8 +75,10 @@ class Transaction extends Model
         $year   = now()->year;
         $like   = "{$prefix}-{$year}-%";
 
+        // Nomor diberikan berurutan, jadi id terbesar = urutan terbesar.
+        // Hindari fungsi string DB (SUBSTR) agar portabel lintas driver.
         $last = static::where('number', 'like', $like)
-            ->orderByRaw('CAST(SUBSTR(number, -4) AS INTEGER) DESC')
+            ->orderByDesc('id')
             ->value('number');
 
         $next = 1;

@@ -120,28 +120,32 @@ class ReportController extends Controller
     {
         $year = $request->integer('year', now()->year);
 
+        // Agregasi di PHP agar portabel lintas driver (tanpa strftime/extract).
+        // Data satu tahun kecil, jadi aman diproses di aplikasi.
         $rows = Transaction::query()
-            ->selectRaw("CAST(strftime('%m', date) AS INTEGER) as month")
-            ->selectRaw("SUM(CASE WHEN type='IN'  THEN amount ELSE 0 END) as total_in")
-            ->selectRaw("SUM(CASE WHEN type='OUT' THEN amount ELSE 0 END) as total_out")
-            ->whereRaw("strftime('%Y', date) = ?", [(string) $year])
-            ->groupByRaw("strftime('%m', date)")
-            ->get()
-            ->keyBy('month');
+            ->whereYear('date', $year)
+            ->get(['type', 'date', 'amount']);
 
         $months = [];
         for ($m = 1; $m <= 12; $m++) {
-            $in  = (float) ($rows[$m]->total_in ?? 0);
-            $out = (float) ($rows[$m]->total_out ?? 0);
-            $months[] = [
-                'month'       => $m,
-                'pemasukan'   => $in,
-                'pengeluaran' => $out,
-                'selisih'     => $in - $out,
-            ];
+            $months[$m] = ['month' => $m, 'pemasukan' => 0.0, 'pengeluaran' => 0.0, 'selisih' => 0.0];
         }
 
-        return response()->json(['data' => ['year' => $year, 'months' => $months]]);
+        foreach ($rows as $t) {
+            $m = $t->date->month;
+            if ($t->type === 'IN') {
+                $months[$m]['pemasukan'] += (float) $t->amount;
+            } else {
+                $months[$m]['pengeluaran'] += (float) $t->amount;
+            }
+        }
+
+        foreach ($months as &$row) {
+            $row['selisih'] = $row['pemasukan'] - $row['pengeluaran'];
+        }
+        unset($row);
+
+        return response()->json(['data' => ['year' => $year, 'months' => array_values($months)]]);
     }
 
     /** Ambil rentang tanggal dari request (opsional). */

@@ -9,18 +9,29 @@ dengan master **Kategori**, **Klien**, dan **Proyek** sebagai penanda.
 > Snapshot asli finance tersimpan di branch `finance/original` & tag `finance-awal`.
 
 ## Stack
-- PHP 8.2+ · Laravel 12 · SQLite · Laravel Sanctum (auth token)
+- PHP 8.2+ · Laravel 12 · **PostgreSQL + PostGIS** · Laravel Sanctum (auth token)
+
+> PostGIS disiapkan untuk data spasial divisi survei/GIS (coming soon); modul
+> finance belum memakainya. Query sudah portabel (tanpa fungsi SQLite-spesifik).
 
 ## Setup
 
 ```bash
 cd laravel-api
+
+# 1. Jalankan database (PostgreSQL + PostGIS) via Docker
+docker compose up -d
+
+# 2. Siapkan aplikasi
 composer install
-cp .env.example .env        # jika .env belum ada
+cp .env.example .env        # jika .env belum ada (sudah diset ke pgsql)
 php artisan key:generate
 php artisan migrate:fresh --seed
 php artisan serve           # http://127.0.0.1:8000
 ```
+
+Kredensial DB default (lihat `docker-compose.yml` & `.env.example`):
+`hidrosurvey` / `secret`, database `hidrosurvey`, port `5432`.
 
 **Login default (seed):** `admin@hidrosurvey.id` / `hidrosurvey2026`
 
