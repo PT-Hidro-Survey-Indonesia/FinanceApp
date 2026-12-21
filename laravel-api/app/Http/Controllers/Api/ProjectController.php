@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProjectRequest;
 use App\Http\Resources\ProjectResource;
 use App\Models\Project;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -32,6 +33,21 @@ class ProjectController extends Controller
         return ProjectResource::collection($query->latest()->paginate($request->integer('per_page', 25)));
     }
 
+    /**
+     * Tambah proyek
+     *
+     * Buat proyek baru. Hanya `name` yang wajib; `code` dibuat otomatis
+     * (mis. `PRJ-2026-0001`) kalau dikosongkan. `client_id` mengacu ke klien
+     * yang ada. `status` = AKTIF, SELESAI, atau BATAL.
+     */
+    #[BodyParameter('name', 'Nama proyek', example: 'Survei Geolistrik Air Tanah - Kab. Bandung')]
+    #[BodyParameter('client_id', 'ID klien pemilik proyek (opsional)', example: 1)]
+    #[BodyParameter('code', 'Kode proyek (opsional, otomatis bila kosong)', example: 'PRJ-2026-0001')]
+    #[BodyParameter('status', 'AKTIF | SELESAI | BATAL', example: 'AKTIF')]
+    #[BodyParameter('start_date', 'Tanggal mulai (opsional)', example: '2026-12-01')]
+    #[BodyParameter('end_date', 'Tanggal selesai (opsional)', example: '2027-02-28')]
+    #[BodyParameter('location', 'Lokasi proyek (opsional)', example: 'Soreang, Kab. Bandung, Jawa Barat')]
+    #[BodyParameter('contract_value', 'Nilai kontrak dalam Rupiah (opsional)', example: 150000000)]
     public function store(ProjectRequest $request): JsonResponse
     {
         $data = $request->validated();

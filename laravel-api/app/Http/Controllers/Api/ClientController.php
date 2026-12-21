@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ClientRequest;
 use App\Http\Resources\ClientResource;
 use App\Models\Client;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -32,6 +33,20 @@ class ClientController extends Controller
         return ClientResource::collection($query->orderBy('name')->paginate($request->integer('per_page', 25)));
     }
 
+    /**
+     * Tambah klien
+     *
+     * Buat klien baru. Hanya `name` yang wajib; `code` dibuat otomatis
+     * (mis. `CLT-0001`) kalau dikosongkan. `type` = INDIVIDU, KORPORAT, atau PEMERINTAH.
+     */
+    #[BodyParameter('name', 'Nama klien / perusahaan', example: 'PT Air Jernih Nusantara')]
+    #[BodyParameter('type', 'INDIVIDU | KORPORAT | PEMERINTAH', example: 'KORPORAT')]
+    #[BodyParameter('code', 'Kode klien (opsional, otomatis bila kosong)', example: 'CLT-0001')]
+    #[BodyParameter('contact_person', 'Nama PIC (opsional)', example: 'Budi Santoso')]
+    #[BodyParameter('phone', 'Nomor telepon (opsional)', example: '081234567890')]
+    #[BodyParameter('email', 'Email (opsional)', example: 'procurement@airjernih.co.id')]
+    #[BodyParameter('address', 'Alamat (opsional)', example: 'Jl. Sudirman No. 10, Jakarta Pusat')]
+    #[BodyParameter('npwp', 'NPWP (opsional)', example: '01.234.567.8-901.000')]
     public function store(ClientRequest $request): JsonResponse
     {
         $data = $request->validated();

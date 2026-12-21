@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,8 @@ class ReportController extends Controller
      * Ringkasan: total pemasukan, total pengeluaran, selisih (laba/rugi kas),
      * dan saldo kas berjalan s/d date_to.
      */
+    #[QueryParameter('date_from', 'Tanggal awal periode (opsional)', required: false, example: '2026-12-01')]
+    #[QueryParameter('date_to', 'Tanggal akhir periode (opsional)', required: false, example: '2026-12-31')]
     public function summary(Request $request): JsonResponse
     {
         [$from, $to] = $this->range($request);
@@ -49,6 +52,9 @@ class ReportController extends Controller
      * GET /api/reports/by-category?type=IN|OUT&date_from&date_to
      * Laba rugi sederhana: total per kategori.
      */
+    #[QueryParameter('type', 'Saring per jenis: IN atau OUT (opsional)', required: false, example: 'OUT')]
+    #[QueryParameter('date_from', 'Tanggal awal periode (opsional)', required: false, example: '2026-12-01')]
+    #[QueryParameter('date_to', 'Tanggal akhir periode (opsional)', required: false, example: '2026-12-31')]
     public function byCategory(Request $request): JsonResponse
     {
         [$from, $to] = $this->range($request);
@@ -86,6 +92,8 @@ class ReportController extends Controller
      * GET /api/reports/by-project?date_from&date_to
      * Rekap pemasukan/pengeluaran per proyek.
      */
+    #[QueryParameter('date_from', 'Tanggal awal periode (opsional)', required: false, example: '2026-12-01')]
+    #[QueryParameter('date_to', 'Tanggal akhir periode (opsional)', required: false, example: '2026-12-31')]
     public function byProject(Request $request): JsonResponse
     {
         [$from, $to] = $this->range($request);
@@ -117,6 +125,7 @@ class ReportController extends Controller
      * GET /api/reports/monthly?year=2026
      * Arus kas per bulan dalam satu tahun.
      */
+    #[QueryParameter('year', 'Tahun yang direkap (default: tahun berjalan)', required: false, example: 2026)]
     public function monthly(Request $request): JsonResponse
     {
         $year = $request->integer('year', now()->year);

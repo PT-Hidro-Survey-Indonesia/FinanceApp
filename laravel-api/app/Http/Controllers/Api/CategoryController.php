@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -30,6 +31,17 @@ class CategoryController extends Controller
         return CategoryResource::collection($query->orderBy('type')->orderBy('name')->get());
     }
 
+    /**
+     * Tambah kategori
+     *
+     * Buat kategori baru. `type` wajib IN (pemasukan) atau OUT (pengeluaran).
+     * `code` opsional tapi disarankan sebagai penanda unik, mis. `EXP-SEWA-ALAT`.
+     */
+    #[BodyParameter('name', 'Nama kategori', example: 'Sewa Alat Survei')]
+    #[BodyParameter('type', 'IN = pemasukan, OUT = pengeluaran', example: 'OUT')]
+    #[BodyParameter('code', 'Kode unik kategori (opsional)', example: 'EXP-SEWA-ALAT')]
+    #[BodyParameter('description', 'Keterangan (opsional)', example: 'Sewa GPS geodetik, drone, dan alat ukur')]
+    #[BodyParameter('is_active', 'Status aktif (default true)', example: true)]
     public function store(CategoryRequest $request): JsonResponse
     {
         $category = Category::create($request->validated())->refresh();
