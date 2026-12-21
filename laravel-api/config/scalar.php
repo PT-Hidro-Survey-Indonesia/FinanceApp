@@ -243,10 +243,10 @@ return [
         // Whether and when to show the developer tools. (disembunyikan)
         'showDeveloperTools' => false,
 
-        // Agent Scalar configuration
-        // 'agent' => [
-        //     'disabled' => true,
-        // ],
+        // Agent Scalar: matikan tombol "Ask AI" (memanggil layanan eksternal).
+        'agent' => [
+            'disabled' => true,
+        ],
 
         // Prefill authentication: pilih otomatis skema bearer "http" supaya
         // kolom token langsung muncul. Token diisi sekali, lalu persistAuth
