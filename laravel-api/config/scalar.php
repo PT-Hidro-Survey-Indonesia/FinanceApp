@@ -258,8 +258,12 @@ return [
         // Base URL for the API server
         // 'baseServerURL' => 'https://api.example.com',
 
-        // Custom CSS: aksen teal Hidrosurvey + sembunyikan toolbar dev tools bawaan
-        'customCss' => '.scalar-app { --scalar-color-accent: #0E8C8C; --scalar-color-accent-dark: #12A5A5; --refs-shell-toolbar-height: 0 !important; } .api-reference-toolbar, .references-developer-tools, .references-shell-toolbar { display: none !important; }',
+        // Custom CSS:
+        // - aksen teal Hidrosurvey + sembunyikan toolbar dev tools bawaan
+        // - sidebar "dipaku" (sticky) ke atas layar saat scroll, dengan scroll
+        //   sendiri, supaya navigasi tetap terlihat & kolom kiri tidak kosong
+        // - di layar kecil, blok kode dibungkus (wrap) agar tidak terpotong
+        'customCss' => '.scalar-app { --scalar-color-accent: #0E8C8C; --scalar-color-accent-dark: #12A5A5; --refs-shell-toolbar-height: 0 !important; } .api-reference-toolbar, .references-developer-tools, .references-shell-toolbar { display: none !important; } .references-layout > aside, .scalar-api-reference > aside { position: sticky !important; top: 0 !important; align-self: start !important; height: 100vh !important; overflow-y: auto !important; } @media (max-width: 600px) { .scalar-app pre code { white-space: pre-wrap !important; word-break: break-word !important; } }',
 
         // Initial view for the request body editor with structured (JSON/YAML) bodies
         // 'defaultRequestBodyView' => 'form',
