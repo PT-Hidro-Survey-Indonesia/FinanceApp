@@ -35,6 +35,20 @@ Kredensial DB default (lihat `docker-compose.yml` & `.env.example`):
 
 **Login default (seed):** `admin@hidrosurvey.id` / `hidrosurvey2026`
 
+## Dokumentasi API (Scramble + Scalar)
+
+OpenAPI di-generate otomatis dari kode (FormRequest, API Resource, route) oleh
+**Scramble**, lalu ditampilkan sebagai portal referensi oleh **Scalar**.
+
+| URL | Isi |
+|-----|-----|
+| `/docs` | **Portal Scalar** (sidebar, contoh request per bahasa, tombol Try it) |
+| `/docs/api` | UI bawaan Scramble (Stoplight Elements) |
+| `/docs/api.json` | Spesifikasi OpenAPI 3.1 (mentah) |
+
+> Dokumen diperbarui otomatis saat kode berubah — tidak perlu anotasi manual.
+> `POST /api/login` publik; endpoint lain butuh bearer token (klik **Authentication**).
+
 ## Postman
 
 Import `Hidrosurvey-BukuKas-API.postman_collection.json` ke Postman.
