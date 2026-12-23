@@ -35,6 +35,10 @@ Kredensial DB default (lihat `docker-compose.yml` & `.env.example`):
 
 **Login default (seed):** `admin@hidrosurvey.id` / `hidrosurvey2026`
 
+**Data contoh (seed):** 24 kategori, 3 klien (`CLT-0001` dst.), dan 3 proyek
+(`PRJ-2026-0001` dst.) ikut di-seed, sehingga contoh di portal `/docs`
+(`category_id`/`client_id`/`project_id` = 1) bisa langsung dicoba.
+
 ## Dokumentasi API (Scramble + Scalar)
 
 OpenAPI di-generate otomatis dari kode (FormRequest, API Resource, route) oleh

@@ -22,5 +22,10 @@ class DatabaseSeeder extends Seeder
 
         // Kategori default (Pemasukan & Pengeluaran)
         $this->call(CategorySeeder::class);
+
+        // Data contoh (dummy) agar portal /docs bisa langsung dicoba.
+        // ProjectSeeder butuh klien, jadi dijalankan setelah ClientSeeder.
+        $this->call(ClientSeeder::class);
+        $this->call(ProjectSeeder::class);
     }
 }
